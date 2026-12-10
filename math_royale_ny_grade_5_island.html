@@ -1,0 +1,4399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Math Royale — NY Grade 5 Island</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & BASE THEME (Fortnite-Inspired Dark HUD)
+       ========================================================= */
+    :root {
+      --bg-deep: #090d1f;
+      --bg-panel: #131a38;
+      --bg-card: #1a234a;
+      --bg-card-hover: #222e61;
+      --border-subtle: rgba(112, 161, 255, 0.22);
+      --border-bright: rgba(0, 229, 255, 0.55);
+
+      --cyan: #00e5ff;
+      --cyan-dark: #009bb3;
+      --gold: #ffd43b;
+      --gold-dark: #d99a00;
+      --purple: #a855f7;
+      --purple-dark: #7e22ce;
+      --slurp: #38bdf8;
+      --storm: #e879f9;
+      --victory: #22c55e;
+      --danger: #fb7185;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+
+      --font-main: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-display: 'Segoe UI', Impact, 'Arial Black', system-ui, sans-serif;
+      --letter-spacing: 0.01em;
+      --line-height: 1.5;
+    }
+
+    /* Dyslexia-Friendly Mode */
+    body.dyslexia-mode {
+      --font-main: 'Comic Sans MS', 'Verdana', 'Trebuchet MS', sans-serif;
+      --font-display: 'Verdana', 'Trebuchet MS', sans-serif;
+      --letter-spacing: 0.06em;
+      --line-height: 1.75;
+    }
+
+    /* Reduced Motion Mode */
+    body.reduced-motion *,
+    body.reduced-motion *::before,
+    body.reduced-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 0%, #1d1b4b 0%, var(--bg-deep) 55%, #060916 100%);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      letter-spacing: var(--letter-spacing);
+      line-height: var(--line-height);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      color: inherit;
+      background: none;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================
+       TOP HUD & NAVIGATION
+       ========================================================= */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 16, 38, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--border-subtle);
+      padding: 10px 16px;
+    }
+
+    .hud-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 14px 5px 6px;
+    }
+
+    .avatar-mini {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      flex-shrink: 0;
+    }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .player-tier {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .xp-mini-track {
+      width: 96px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .xp-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .stat-pill.gold {
+      color: var(--gold);
+      border-color: rgba(255, 212, 59, 0.35);
+    }
+
+    .stat-pill.streak {
+      color: #fb923c;
+      border-color: rgba(251, 146, 60, 0.35);
+    }
+
+    .sensory-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all 0.15s ease;
+    }
+
+    .icon-toggle.active {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .nav-bar {
+      max-width: 1180px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--cyan);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, #00c8ff, #2563eb);
+      border-color: #7dd3fc;
+      color: #061224;
+      box-shadow: 0 4px 16px rgba(0, 200, 255, 0.35);
+    }
+
+    /* Hold-to-open Coach/Parent button */
+    .coach-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(148, 163, 184, 0.4);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .coach-btn .hold-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: rgba(0, 229, 255, 0.28);
+      pointer-events: none;
+    }
+
+    .coach-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =========================================================
+       MAIN CONTAINER & SCREEN VISIBILITY
+       ========================================================= */
+    .app-main {
+      max-width: 1180px;
+      margin: 16px auto 48px;
+      padding: 0 16px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       GAMING BUTTONS
+       ========================================================= */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #ffe066 0%, #f59e0b 100%);
+      color: #1c1200;
+      font-weight: 900;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 4px 0 #b45309, 0 8px 20px rgba(245, 158, 11, 0.3);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b45309;
+    }
+
+    .btn-cyan {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      color: #031525;
+      font-weight: 900;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 #075985;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-cyan:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #075985;
+    }
+
+    .btn-mythic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #c084fc 0%, #9333ea 50%, #f59e0b 100%);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      box-shadow: 0 4px 0 #581c87, 0 6px 18px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-mythic:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+    }
+
+    .btn-guide {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-guide:hover {
+      background: rgba(0, 229, 255, 0.2);
+      border-color: var(--cyan);
+    }
+
+    /* =========================================================
+       SCREEN 1: ISLAND MAP & POIs
+       ========================================================= */
+    .island-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(135deg, rgba(30, 41, 95, 0.9), rgba(20, 27, 65, 0.95));
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .island-title h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      text-shadow: 0 2px 12px rgba(255, 212, 59, 0.25);
+    }
+
+    .island-title p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .storm-toggle-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 2px solid rgba(232, 121, 249, 0.35);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .storm-toggle-box strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--storm);
+    }
+
+    .storm-toggle-box small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 50px;
+      height: 28px;
+      background: #334155;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch.on {
+      background: linear-gradient(90deg, var(--purple), var(--storm));
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch.on::after {
+      transform: translateX(22px);
+    }
+
+    .map-stage {
+      background: radial-gradient(circle at 50% 45%, #0c4a6e 0%, #0b2545 65%, #09132e 100%);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-svg {
+      width: 100%;
+      height: auto;
+      max-height: 310px;
+      display: block;
+    }
+
+    .map-pin {
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-pin:hover {
+      transform: scale(1.08);
+    }
+
+    .poi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .poi-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .poi-card:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .poi-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .poi-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      white-space: nowrap;
+    }
+
+    .poi-card h2 {
+      margin: 4px 0 0;
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .poi-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .poi-progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--victory));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .poi-actions-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .poi-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* =========================================================
+       SCREEN 2: MATCH ARENA & BLUEPRINT SCRATCHPAD
+       ========================================================= */
+    .match-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .match-progress-wrap {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .match-progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .badge-warmup {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--slurp);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .badge-loot {
+      background: rgba(255, 212, 59, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(255, 212, 59, 0.45);
+    }
+
+    .badge-boss {
+      background: rgba(232, 121, 249, 0.2);
+      color: var(--storm);
+      border: 1px solid rgba(232, 121, 249, 0.5);
+    }
+
+    .boss-hp-track {
+      height: 14px;
+      background: rgba(251, 113, 133, 0.18);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .boss-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb923c);
+      transition: width 0.35s ease;
+    }
+
+    .storm-timer-wrap {
+      display: none;
+      margin-bottom: 14px;
+      background: rgba(168, 85, 247, 0.15);
+      border: 2px solid rgba(232, 121, 249, 0.45);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+    }
+
+    .storm-timer-wrap.visible {
+      display: block;
+    }
+
+    .storm-bar-track {
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .storm-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--storm), var(--purple));
+      transition: width 0.25s linear;
+    }
+
+    .arena-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .arena-layout.with-pad {
+      grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.9fr);
+    }
+
+    @media (max-width: 880px) {
+      .arena-layout.with-pad {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .question-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .question-text {
+      font-size: clamp(1.18rem, 2.3vw, 1.48rem);
+      font-weight: 800;
+      margin: 0 0 16px;
+      color: var(--text-main);
+    }
+
+    .visual-stage {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 18px;
+    }
+
+    .visual-stage svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--radius-md);
+      background: rgba(9, 13, 31, 0.65);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .choices-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      font-size: 1.12rem;
+      font-weight: 800;
+      text-align: left;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: var(--bg-card-hover);
+      transform: translateY(-1px);
+    }
+
+    .choice-key {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--victory);
+      color: #dcfce7;
+    }
+
+    .choice-btn.wrong {
+      background: rgba(251, 113, 133, 0.14);
+      border-color: rgba(251, 113, 133, 0.45);
+      opacity: 0.55;
+    }
+
+    .coord-prompt-note {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .feedback-box.success {
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid var(--victory);
+    }
+
+    .feedback-box.shield {
+      background: rgba(56, 189, 248, 0.14);
+      border: 2px solid var(--slurp);
+    }
+
+    .hint-steps {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      color: #e0f2fe;
+      font-size: 0.96rem;
+    }
+
+    .hint-steps li {
+      margin-bottom: 6px;
+    }
+
+    .explanation-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 13, 31, 0.55);
+      border-left: 4px solid var(--gold);
+      color: #f1f5f9;
+      font-size: 0.94rem;
+    }
+
+    .explanation-box strong {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .match-footer-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Blueprint Scratchpad */
+    .scratchpad-card {
+      display: none;
+      background: #082f5e;
+      border: 2px solid #38bdf8;
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.25);
+    }
+
+    .scratchpad-card.visible {
+      display: block;
+    }
+
+    .scratchpad-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .scratchpad-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      color: #bae6fd;
+      letter-spacing: 0.05em;
+    }
+
+    .pad-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pad-tool-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .pad-tool-btn.active {
+      background: var(--cyan);
+      color: #041b2d;
+      border-color: #fff;
+    }
+
+    .blueprint-canvas-wrap {
+      width: 100%;
+      height: 310px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 2px solid rgba(125, 211, 252, 0.6);
+      background-color: #0b4a8f;
+      background-image:
+        linear-gradient(rgba(125, 211, 252, 0.22) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 211, 252, 0.22) 1px, transparent 1px);
+      background-size: 24px 24px;
+      touch-action: none;
+    }
+
+    #blueprintCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* =========================================================
+       SCREEN 3: BATTLE PASS
+       ========================================================= */
+    .bp-header {
+      background: linear-gradient(135deg, #2e1065, #1e1b4b);
+      border: 2px solid var(--purple);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .bp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 14px;
+    }
+
+    .tier-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .tier-card.unlocked {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #1e2452, #151b3d);
+    }
+
+    .tier-card.claimed {
+      border-color: var(--victory);
+      opacity: 0.88;
+    }
+
+    .tier-num {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(255, 212, 59, 0.14);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* =========================================================
+       SCREEN 4: LOCKER & ITEM SHOP
+       ========================================================= */
+    .locker-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .locker-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .avatar-showcase {
+      background: linear-gradient(180deg, #1e295e 0%, #111735 100%);
+      border: 2px solid var(--cyan);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .showcase-stage {
+      width: 170px;
+      height: 170px;
+      margin: 10px auto 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 4px solid var(--gold);
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .item-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-card.equipped {
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.2);
+    }
+
+    .item-icon {
+      width: 68px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-heading {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    /* =========================================================
+       MODALS, FIELD GUIDE & VALIDATION SUITE
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 8, 22, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+
+    .victory-banner {
+      text-align: center;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(255, 212, 59, 0.2), rgba(0, 229, 255, 0.16));
+      border: 2px solid var(--gold);
+      margin-bottom: 16px;
+    }
+
+    .victory-banner h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .reward-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .reward-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .reward-box strong {
+      display: block;
+      font-size: 1.35rem;
+      color: var(--cyan);
+    }
+
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 0.88rem;
+    }
+
+    .stats-table th,
+    .stats-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+
+    .stats-table th {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .guide-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .guide-section h3 {
+      margin: 0 0 8px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      color: var(--cyan);
+      letter-spacing: 0.04em;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-main);
+      font-size: 0.94rem;
+    }
+
+    .guide-list li {
+      margin-bottom: 6px;
+    }
+
+    .guide-example-box {
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.93rem;
+    }
+
+    .guide-tip {
+      background: rgba(255, 212, 59, 0.12);
+      border: 1px solid rgba(255, 212, 59, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #fef08a;
+      font-weight: 700;
+    }
+
+    .guide-trap {
+      background: rgba(251, 113, 133, 0.12);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #fecdd3;
+      margin-bottom: 12px;
+    }
+
+    .guide-trap strong {
+      color: #fb7185;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .guide-visual-box {
+      background: rgba(9, 13, 31, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .pv-chart {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(56px, 1fr));
+      gap: 6px;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .pv-cell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 4px;
+    }
+
+    .pv-cell strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .example-card {
+      background: rgba(0, 229, 255, 0.06);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .example-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .example-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .example-problem {
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .example-takeaway {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      font-size: 0.86rem;
+      color: #86efac;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       SCREEN 5: QUESTS, BOUNTIES & SUPPLY LLAMA CRATES
+       ========================================================= */
+    .rewards-top-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 1fr) minmax(300px, 1.35fr);
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .rewards-top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .llama-crate-card {
+      background: linear-gradient(145deg, #3b0764 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 2px solid var(--storm);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 28px rgba(168, 85, 247, 0.25);
+    }
+
+    .crate-loot-result {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 212, 59, 0.14);
+      border: 1px solid var(--gold);
+      color: #fef08a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .crate-loot-result.show {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .quests-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quest-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quest-card.ready {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(255, 212, 59, 0.12), var(--bg-panel));
+    }
+
+    .quest-card.claimed {
+      border-color: rgba(34, 197, 94, 0.45);
+      opacity: 0.8;
+    }
+
+    .quest-info {
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .quest-info h4 {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .quest-info p {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .quest-rewards-pill {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #1c1200;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .title-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--cyan);
+      letter-spacing: 0.03em;
+    }
+
+    .validation-panel {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: rgba(9, 13, 31, 0.7);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .validation-results {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+
+    .val-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+
+    .val-pass {
+      color: var(--victory);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .val-fail {
+      color: var(--danger);
+      font-weight: 900;
+    }
+
+    /* Confetti & Toast */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 120;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 14px;
+      top: -20px;
+      border-radius: 2px;
+      animation: confettiFall 2.1s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      border: 2px solid var(--cyan);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 150;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       TOP HUD HEADER
+       ========================================================= -->
+  <header class="hud-header">
+    <div class="hud-inner">
+      <div class="player-badge">
+        <div class="avatar-mini" id="hudAvatar"></div>
+        <div class="player-meta">
+          <span class="player-tier" id="hudTier">Tier 1 • 0 XP</span>
+          <span class="title-pill" id="hudTitle">Rookie Dropper</span>
+          <div class="xp-mini-track">
+            <div class="xp-mini-fill" id="hudXpFill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill gold" title="Gold Bars">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <polygon points="4,17 7,8 17,8 20,17" fill="#ffd43b" stroke="#b45309" stroke-width="2"/>
+            <line x1="8" y1="12" x2="16" y2="12" stroke="#fef08a" stroke-width="2"/>
+          </svg>
+          <span id="hudGold">0</span>
+        </div>
+        <div class="stat-pill streak" title="Current Answer Streak">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="#fb923c">
+            <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>
+          </svg>
+          <span id="hudStreak">0</span>
+        </div>
+      </div>
+
+      <div class="sensory-bar" aria-label="Sensory Controls">
+        <button class="icon-toggle active" id="toggleSound" title="Toggle Sound Effects">SFX: ON</button>
+        <button class="icon-toggle" id="toggleMotion" title="Toggle Reduced Motion">Calm</button>
+        <button class="icon-toggle" id="toggleDyslexia" title="Toggle Dyslexia-Friendly Font">Aa+</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar" aria-label="Main Navigation">
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-screen="island">Island Map</button>
+      <button class="nav-btn" data-screen="quests">Quests &amp; Crates<span class="nav-badge" id="questsNavBadge" style="display:none;">0</span></button>
+      <button class="nav-btn" data-screen="battlepass">Battle Pass</button>
+      <button class="nav-btn" data-screen="locker">Locker &amp; Shop</button>
+    </div>
+    <button class="coach-btn" id="coachHoldBtn" title="Hold for 1.2 seconds to open Coach/Parent Stats">
+      <div class="hold-fill" id="coachHoldFill"></div>
+      <span>Coach / Parent Stats (Hold)</span>
+    </button>
+  </nav>
+
+  <!-- =========================================================
+       MAIN APP SCREENS
+       ========================================================= -->
+  <main class="app-main">
+    <!-- SCREEN 1: ISLAND MAP -->
+    <section id="screen-island" class="screen active">
+      <div class="island-banner">
+        <div class="island-title">
+          <h1>Math Royale: NY Grade 5 Island</h1>
+          <p>Drop into any POI for a fast 5-question match. Clear 3 matches to unlock the Mythic Boss!</p>
+        </div>
+        <div class="storm-toggle-box">
+          <div>
+            <strong>Storm Rush Mode</strong>
+            <small>Optional timer for extra adrenaline</small>
+          </div>
+          <button class="switch" id="stormRushSwitch" role="switch" aria-checked="false" aria-label="Toggle Storm Rush Timer"></button>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Island Map -->
+      <div class="map-stage" aria-label="Interactive Island Map">
+        <svg class="map-svg" viewBox="0 0 900 320" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="islandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#15803d"/>
+              <stop offset="55%" stop-color="#166534"/>
+              <stop offset="100%" stop-color="#1e3a5f"/>
+            </linearGradient>
+            <linearGradient id="riverGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(125,211,252,0.12)" stroke-width="1">
+            <line x1="0" y1="80" x2="900" y2="80"/>
+            <line x1="0" y1="160" x2="900" y2="160"/>
+            <line x1="0" y1="240" x2="900" y2="240"/>
+            <line x1="180" y1="0" x2="180" y2="320"/>
+            <line x1="360" y1="0" x2="360" y2="320"/>
+            <line x1="540" y1="0" x2="540" y2="320"/>
+            <line x1="720" y1="0" x2="720" y2="320"/>
+          </g>
+          <path d="M95,180 C85,105 170,45 290,40 C410,35 510,25 640,55 C765,85 835,140 805,215 C775,285 640,295 500,285 C375,275 290,295 190,265 C120,245 100,220 95,180 Z"
+                fill="url(#islandGrad)" stroke="#4ade80" stroke-width="4" opacity="0.92"/>
+          <path d="M445,38 C465,115 415,175 470,285" fill="none" stroke="url(#riverGrad)" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+          <circle cx="450" cy="160" r="148" fill="none" stroke="#e879f9" stroke-width="2" stroke-dasharray="10 8" opacity="0.5"/>
+
+          <g class="map-pin" onclick="startMatch('decimals', false)">
+            <circle cx="195" cy="125" r="24" fill="#0ea5e9" stroke="#fff" stroke-width="3"/>
+            <text x="195" y="132" text-anchor="middle" fill="#fff" font-weight="900" font-size="16">.05</text>
+            <rect x="128" y="154" width="134" height="24" rx="8" fill="#090d1f" opacity="0.9"/>
+            <text x="195" y="170" text-anchor="middle" fill="#00e5ff" font-weight="800" font-size="12">DECIMAL DOCKS</text>
+          </g>
+
+          <g class="map-pin" onclick="startMatch('fractions', false)">
+            <circle cx="355" cy="215" r="24" fill="#a855f7" stroke="#fff" stroke-width="3"/>
+            <text x="355" y="221" text-anchor="middle" fill="#fff" font-weight="900" font-size="15">3/4</text>
+            <rect x="282" y="244" width="146" height="24" rx="8" fill="#090d1f" opacity="0.9"/>
+            <text x="355" y="260" text-anchor="middle" fill="#e879f9" font-weight="800" font-size="12">FRACTION FACTORY</text>
+          </g>
+
+          <g class="map-pin" onclick="startMatch('multidigit', false)">
+            <circle cx="465" cy="95" r="24" fill="#f59e0b" stroke="#fff" stroke-width="3"/>
+            <text x="465" y="102" text-anchor="middle" fill="#1c1200" font-weight="900" font-size="18">×÷</text>
+            <rect x="380" y="124" width="170" height="24" rx="8" fill="#090d1f" opacity="0.9"/>
+            <text x="465" y="140" text-anchor="middle" fill="#ffd43b" font-weight="800" font-size="12">MEGA-DIGIT MEADOWS</text>
+          </g>
+
+          <g class="map-pin" onclick="startMatch('volume', false)">
+            <circle cx="620" cy="215" r="24" fill="#22c55e" stroke="#fff" stroke-width="3"/>
+            <text x="620" y="221" text-anchor="middle" fill="#052e16" font-weight="900" font-size="15">V³</text>
+            <rect x="553" y="244" width="134" height="24" rx="8" fill="#090d1f" opacity="0.9"/>
+            <text x="620" y="260" text-anchor="middle" fill="#4ade80" font-weight="800" font-size="12">VOLUME VAULT</text>
+          </g>
+
+          <g class="map-pin" onclick="startMatch('coordinates', false)">
+            <circle cx="715" cy="115" r="24" fill="#ec4899" stroke="#fff" stroke-width="3"/>
+            <text x="715" y="121" text-anchor="middle" fill="#fff" font-weight="900" font-size="13">(x,y)</text>
+            <rect x="638" y="144" width="154" height="24" rx="8" fill="#090d1f" opacity="0.9"/>
+            <text x="715" y="160" text-anchor="middle" fill="#f472b6" font-weight="800" font-size="12">COORDINATE CLIFFS</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- POI Action Cards -->
+      <div class="poi-grid" id="poiGrid"></div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE MATCH / BOSS BATTLE -->
+    <section id="screen-match" class="screen">
+      <div class="match-topbar">
+        <div class="match-progress-wrap">
+          <div class="match-progress-label">
+            <span id="matchPoiTitle">Decimal Docks</span>
+            <span id="matchPhaseBadge" class="badge-pill badge-warmup">Warm-Up Drop</span>
+          </div>
+          <div id="matchStandardBar">
+            <div class="poi-progress-row">
+              <span id="opponentsText">Opponents Remaining: 5</span>
+              <span id="questionCounter">1 / 5</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="matchProgressFill" style="width: 0%"></div>
+            </div>
+          </div>
+          <div id="matchBossBar" style="display: none;">
+            <div class="poi-progress-row">
+              <span id="bossNameText" style="color: var(--storm);">Mythic Boss</span>
+              <span id="bossHpText" style="color: #fda4af;">500 / 500 HP</span>
+            </div>
+            <div class="boss-hp-track">
+              <div class="boss-hp-fill" id="bossHpFill" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-ghost" id="matchGuideBtn" style="border-color: var(--gold); color: var(--gold);">Field Guide</button>
+          <button class="btn-cyan" id="togglePadBtn">Blueprint Pad</button>
+          <button class="btn-ghost" id="exitMatchBtn">Exit Island</button>
+        </div>
+      </div>
+
+      <!-- Optional Opt-In Storm Rush Timer -->
+      <div class="storm-timer-wrap" id="stormTimerWrap">
+        <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 0.86rem;">
+          <span style="color: var(--storm);">STORM CLOSING (Opt-In Challenge)</span>
+          <span id="stormTimerText">45s</span>
+        </div>
+        <div class="storm-bar-track">
+          <div class="storm-bar-fill" id="stormBarFill" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <div class="arena-layout" id="arenaLayout">
+        <!-- Question Card -->
+        <div class="question-card">
+          <p class="question-text" id="questionText">Loading drop...</p>
+          <div class="visual-stage" id="visualStage"></div>
+          <div id="coordInstruction" class="coord-prompt-note" style="display: none;"></div>
+          <div class="choices-grid" id="choicesGrid"></div>
+
+          <!-- Feedback & Shield Potion Hint Area -->
+          <div class="feedback-box" id="feedbackBox">
+            <div id="feedbackHeader" style="font-weight: 900; font-size: 1.05rem;"></div>
+            <div id="feedbackBody" style="margin-top: 6px;"></div>
+          </div>
+
+          <div class="match-footer-actions">
+            <button class="btn-ghost" id="shieldHintBtn" style="border-color: var(--slurp); color: var(--slurp);">
+              Pop Shield Potion (Hint)
+            </button>
+            <button class="btn-primary" id="nextQuestionBtn" style="display: none;">
+              Next Opponent &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Blueprint Scratchpad -->
+        <aside class="scratchpad-card" id="scratchpadCard" aria-label="Blueprint Scratchpad">
+          <div class="scratchpad-header">
+            <span class="scratchpad-title">Blueprint Scratchpad</span>
+            <div class="pad-tools">
+              <button class="pad-tool-btn active" data-color="#ffffff">White</button>
+              <button class="pad-tool-btn" data-color="#ffd43b">Gold</button>
+              <button class="pad-tool-btn" data-color="#00e5ff">Cyan</button>
+              <button class="pad-tool-btn" id="padEraserBtn">Erase</button>
+              <button class="pad-tool-btn" id="padClearBtn">Clear</button>
+            </div>
+          </div>
+          <div class="blueprint-canvas-wrap" id="canvasWrap">
+            <canvas id="blueprintCanvas"></canvas>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: 10-TIER BATTLE PASS -->
+    <section id="screen-battlepass" class="screen">
+      <div class="bp-header">
+        <div>
+          <h2 style="margin: 0; color: var(--gold); text-transform: uppercase;">Season 5 Battle Pass</h2>
+          <p style="margin: 4px 0 0; color: var(--text-muted);">Earn XP from every match to unlock 10 tiers of Gold Bars and exclusive Locker gear!</p>
+        </div>
+        <div class="stat-pill gold" id="bpSummaryPill">Tier 1 / 10</div>
+      </div>
+      <div class="bp-grid" id="bpGrid"></div>
+    </section>
+
+    <!-- SCREEN 4: LOCKER & ITEM SHOP -->
+    <section id="screen-locker" class="screen">
+      <div class="locker-layout">
+        <div class="avatar-showcase">
+          <span class="badge-pill badge-loot">Active Loadout</span>
+          <div class="showcase-stage" id="lockerShowcase"></div>
+          <h3 id="equippedSkinName" style="margin: 0 0 4px;">Cyber Knight</h3>
+          <p id="equippedGearText" style="margin: 0; font-size: 0.86rem; color: var(--text-muted);"></p>
+        </div>
+
+        <div>
+          <h3 class="section-heading">Skins (Avatars)</h3>
+          <div class="shop-grid" id="skinsGrid"></div>
+
+          <h3 class="section-heading">Pickaxes</h3>
+          <div class="shop-grid" id="pickaxesGrid"></div>
+
+          <h3 class="section-heading">Banners</h3>
+          <div class="shop-grid" id="bannersGrid"></div>
+
+          <h3 class="section-heading">Player Titles (Earned from Quests &amp; Crates)</h3>
+          <div class="shop-grid" id="titlesGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: QUESTS, BOUNTIES & SUPPLY LLAMA CRATES -->
+    <section id="screen-quests" class="screen">
+      <div class="rewards-top-grid">
+        <div class="llama-crate-card">
+          <span class="badge-pill badge-boss">Mystery Loot Drop</span>
+          <svg width="108" height="108" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="20" y="42" width="60" height="44" rx="10" fill="#a855f7" stroke="#ffd43b" stroke-width="3"/>
+            <rect x="44" y="42" width="12" height="44" fill="#00e5ff"/>
+            <rect x="20" y="58" width="60" height="10" fill="#ffd43b"/>
+            <polygon points="32,42 38,16 46,42" fill="#c084fc" stroke="#fff" stroke-width="2"/>
+            <polygon points="54,42 62,16 68,42" fill="#c084fc" stroke="#fff" stroke-width="2"/>
+            <circle cx="43" cy="52" r="3" fill="#fff"/>
+            <circle cx="57" cy="52" r="3" fill="#fff"/>
+          </svg>
+          <div>
+            <h2 style="margin:0; color:var(--gold); text-transform:uppercase;">Supply Llama Crates</h2>
+            <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">
+              Earn a Crate every 2 matches, on every Boss Win, or by claiming Bounties!
+            </p>
+          </div>
+          <div class="stat-pill gold" id="crateCountPill">1 Crate Ready</div>
+          <button class="btn-primary" id="openCrateBtn" style="width:100%;">Crack Open Supply Llama!</button>
+          <div class="crate-loot-result" id="crateLootResult"></div>
+        </div>
+
+        <div>
+          <h3 class="section-heading" style="margin-top:0;">Active Bounty Quests</h3>
+          <div class="quests-list" id="questsList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MODAL: VICTORY ROYALE / MATCH SUMMARY
+       ========================================================= -->
+  <div class="modal-backdrop" id="victoryModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="victory-banner">
+        <h2 id="victoryTitle">VICTORY ROYALE!</h2>
+        <p id="victorySubtitle" style="margin: 6px 0 0; color: var(--text-main); font-weight: 700;"></p>
+      </div>
+
+      <div class="reward-row">
+        <div class="reward-box">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">XP Earned</span>
+          <strong id="summaryXp">+0</strong>
+        </div>
+        <div class="reward-box">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Gold Bars</span>
+          <strong id="summaryGold" style="color: var(--gold);">+0</strong>
+        </div>
+        <div class="reward-box">
+          <span style="font-size: 0.8rem; color: var(--text-muted);">Accuracy</span>
+          <strong id="summaryAcc" style="color: var(--victory);">100%</strong>
+        </div>
+      </div>
+
+      <div id="llamaBonusBanner" style="display: none; text-align: center; padding: 12px; border-radius: 12px; background: rgba(168,85,247,0.2); border: 2px solid var(--storm); margin-bottom: 14px; font-weight: 800; color: #f5d0fe;">
+        SUPPLY LLAMA LOOT DROP! +100 Bonus Gold Bars &amp; +75 Bonus XP!
+      </div>
+
+      <div id="crateEarnedBanner" style="display: none; text-align: center; padding: 10px 12px; border-radius: 12px; background: rgba(255,212,59,0.16); border: 2px solid var(--gold); margin-bottom: 14px; font-weight: 800; color: #fef08a;">
+        +1 SUPPLY LLAMA CRATE EARNED! Open it in Quests &amp; Crates!
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+        <button class="btn-primary" id="playAgainBtn">Drop Again</button>
+        <button class="btn-cyan" id="backToIslandBtn">Island Map</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: COACH / PARENT STATS & DIAGNOSTICS
+       ========================================================= -->
+  <div class="modal-backdrop" id="coachModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: var(--cyan);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="margin: 0; color: var(--cyan);">Coach / Parent Progress Report</h2>
+        <button class="btn-ghost" id="closeCoachBtn">Close</button>
+      </div>
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.9rem;">
+        Aligned with New York State Next Generation Mathematics Learning Standards (Grade 5).
+      </p>
+
+      <div class="reward-row">
+        <div class="reward-box">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Overall Accuracy</span>
+          <strong id="coachOverallAcc">0%</strong>
+        </div>
+        <div class="reward-box">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Matches Cleared</span>
+          <strong id="coachMatches">0</strong>
+        </div>
+        <div class="reward-box">
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Best Streak</span>
+          <strong id="coachBestStreak" style="color: var(--gold);">0</strong>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="stats-table">
+          <thead>
+            <tr>
+              <th>NY Standard</th>
+              <th>POI Topic</th>
+              <th>Matches</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="coachTableBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Automated Self-Test & Site Validation Runner -->
+      <div class="validation-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div>
+            <strong style="color: var(--gold); font-size: 0.92rem;">Site Diagnostics &amp; Math Validator</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Stress-tests 1,050 generated questions, hints, explanations, Field Guides &amp; storage.</div>
+          </div>
+          <button class="btn-cyan" id="runValidationBtn" style="padding: 8px 14px; font-size: 0.8rem;">Run Full Validation</button>
+        </div>
+        <div class="validation-results" id="validationResults"></div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; flex-wrap: wrap; gap: 10px;">
+        <button class="btn-ghost" id="resetProgressBtn" style="border-color: var(--danger); color: var(--danger);">
+          Reset All Progress
+        </button>
+        <span id="resetConfirmWrap" style="display: none; gap: 8px; align-items: center;">
+          <small style="color: var(--danger); font-weight: 700;">Are you sure?</small>
+          <button class="btn-ghost" id="confirmResetYes" style="background: var(--danger); color: #fff; border: none;">Yes, Reset</button>
+          <button class="btn-ghost" id="confirmResetNo">Cancel</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: MODULE FIELD GUIDE (INSTRUCTIONS & EXAMPLES)
+       ========================================================= -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="border-color: var(--cyan);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px;">
+        <div>
+          <span class="poi-tag" id="guideStandardTag">NY-5</span>
+          <h2 id="guideTitle" style="margin: 6px 0 0; color: var(--gold);">Module Field Guide</h2>
+        </div>
+        <button class="btn-ghost" id="closeGuideBtn">Close</button>
+      </div>
+
+      <div id="guideContent"></div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap;">
+        <button class="btn-ghost" id="guideCloseBottomBtn">Close</button>
+        <button class="btn-primary" id="guideDropInBtn">Drop Into POI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti & Toast -->
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. CURRICULUM CONFIG, FIELD GUIDES, LOCKER CATALOG & BATTLE PASS
+       ===================================================================== */
+    const STORAGE_KEY = 'math_royale_ny5_v2';
+
+    const POIS = [
+      {
+        id: 'decimals',
+        name: 'Decimal Docks',
+        standard: 'NY-5.NBT.A.3 / B.7',
+        topic: 'Decimals & Place Value',
+        desc: 'Place value to thousandths, rounding, and decimal operations.',
+        bossName: 'Captain Thousandth'
+      },
+      {
+        id: 'fractions',
+        name: 'Fraction Factory',
+        standard: 'NY-5.NF.A.1 / B.4 / B.7',
+        topic: 'Fractions',
+        desc: 'Unlike denominators, multiplying fractions, and dividing unit fractions.',
+        bossName: 'The Denominator'
+      },
+      {
+        id: 'multidigit',
+        name: 'Mega-Digit Meadows',
+        standard: 'NY-5.NBT.B.5 / B.6',
+        topic: 'Multi-Digit Operations',
+        desc: 'Multi-digit multiplication and dividing up to 4-digit by 2-digit numbers.',
+        bossName: 'Mega-Mech 5000'
+      },
+      {
+        id: 'volume',
+        name: 'Volume Vault',
+        standard: 'NY-5.MD.A.1 / C.5',
+        topic: 'Volume & Measurement',
+        desc: 'Volume of rectangular prisms (V = l × w × h) and unit conversions.',
+        bossName: 'Vault Warden'
+      },
+      {
+        id: 'coordinates',
+        name: 'Coordinate Cliffs',
+        standard: 'NY-5.OA.A.1 / 5.G.A.1',
+        topic: 'Coordinates & Expressions',
+        desc: 'First-quadrant graphing (x, y) and expressions with parentheses.',
+        bossName: 'Storm Navigator'
+      }
+    ];
+
+    const MODULE_GUIDES = {
+      decimals: {
+        mission: 'Master place value down to the thousandths, round decimals cleanly, and add, subtract, or multiply decimals without losing track of the decimal point.',
+        visualHtml: `
+          <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;">Place Value Quick-Map (Example: 4.382)</div>
+          <div class="pv-chart">
+            <div class="pv-cell"><strong>4</strong>Ones</div>
+            <div class="pv-cell"><strong>.</strong>Decimal</div>
+            <div class="pv-cell"><strong>3</strong>Tenths (1/10)</div>
+            <div class="pv-cell"><strong>8</strong>Hundredths (1/100)</div>
+            <div class="pv-cell"><strong>2</strong>Thousandths (1/1000)</div>
+          </div>
+        `,
+        rules: [
+          '<strong>Place Value Order:</strong> Right after the decimal point comes <em>tenths</em> (.1), then <em>hundredths</em> (.01), then <em>thousandths</em> (.001).',
+          '<strong>Rounding Rule:</strong> Find your target place and peek 1 spot to the right. 5 or higher? Round UP. 4 or lower? Keep it the same!',
+          '<strong>Adding &amp; Subtracting:</strong> Line up the decimal points vertically like buttons on a shirt before you add or subtract.',
+          '<strong>Multiplying Decimals:</strong> Multiply like whole numbers first, then count total decimal places to place the dot back in.'
+        ],
+        examples: [
+          {
+            badge: 'Warm-Up Skill',
+            title: 'Rounding to the Nearest Tenth',
+            problem: 'Round 7.48 to the nearest tenth.',
+            steps: [
+              'Spot the tenths digit (1st spot after the dot): it is <strong>4</strong>.',
+              'Look right next door at the hundredths digit: it is <strong>8</strong>.',
+              'Since 8 is 5 or higher, bump the 4 up to 5 and drop the rest.'
+            ],
+            takeaway: 'Answer: 7.5'
+          },
+          {
+            badge: 'Core Skill',
+            title: 'Adding & Subtracting Decimals',
+            problem: 'Solve 6.45 − 2.18',
+            steps: [
+              'Stack vertically with the decimal points lined up: 6.45 over 2.18.',
+              'Hundredths: 5 − 8 needs regrouping → borrow 1 tenth to make 15 − 8 = <strong>7</strong>.',
+              'Tenths: 3 − 1 = <strong>2</strong>. Ones: 6 − 2 = <strong>4</strong>. Drop the dot straight down.'
+            ],
+            takeaway: 'Answer: 4.27'
+          },
+          {
+            badge: 'Boss / Multiplying',
+            title: 'Multiplying a Decimal by a Whole Number',
+            problem: 'Solve 2.4 × 3',
+            steps: [
+              'Temporarily ignore the dot and multiply whole numbers: 24 × 3 = <strong>72</strong>.',
+              'Count decimal digits in the problem: 2.4 has <strong>1</strong> digit after the dot.',
+              'Place the decimal 1 spot from the right in 72 → <strong>7.2</strong>.'
+            ],
+            takeaway: 'Answer: 7.2'
+          }
+        ],
+        trap: 'Never line up the right edges of numbers like 4.5 + 1.25! Always line up the DECIMAL POINTS (4.50 + 1.25 = 5.75).',
+        tip: 'Pro Gamer Tip: Open the Blueprint Scratchpad to stack your decimals vertically so your columns never drift!'
+      },
+      fractions: {
+        mission: 'Combine fractions with unlike denominators, multiply fractions straight across, and divide unit fractions by whole numbers.',
+        visualHtml: `
+          <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;">Fraction Operation Cheat Sheet</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; font-size:0.84rem;">
+            <div class="pv-cell"><strong>+ / −</strong>Match bottoms FIRST!</div>
+            <div class="pv-cell"><strong>×</strong>Top × Top, Bottom × Bottom</div>
+            <div class="pv-cell"><strong>1/d ÷ w</strong>Equals 1 / (d × w)</div>
+          </div>
+        `,
+        rules: [
+          '<strong>Unlike Denominators (+ / −):</strong> You MUST find a common denominator first. Multiply both top and bottom of a fraction by the same number.',
+          '<strong>Multiplying Fractions:</strong> No common denominator needed! Multiply <em>numerator × numerator</em> and <em>denominator × denominator</em>, then simplify.',
+          '<strong>Dividing a Unit Fraction (1/d ÷ w):</strong> Splitting a fraction into more pieces makes each piece smaller: keep 1 on top and multiply <em>d × w</em> on the bottom.',
+          '<strong>Dividing a Whole by a Unit Fraction (w ÷ 1/d):</strong> Each whole has <em>d</em> pieces, so multiply <em>w × d</em>!'
+        ],
+        examples: [
+          {
+            badge: 'Warm-Up Skill',
+            title: 'Adding Unlike Denominators',
+            problem: 'Add 1/3 + 1/4',
+            steps: [
+              'Find a common denominator for 3 and 4 → <strong>12</strong>.',
+              'Convert both fractions: 1/3 = <strong>4/12</strong> (×4) and 1/4 = <strong>3/12</strong> (×3).',
+              'Add the numerators and keep the bottom: 4/12 + 3/12 = <strong>7/12</strong>.'
+            ],
+            takeaway: 'Answer: 7/12'
+          },
+          {
+            badge: 'Core Skill',
+            title: 'Multiplying & Simplifying Fractions',
+            problem: 'Multiply 2/3 × 3/4',
+            steps: [
+              'Multiply tops: 2 × 3 = <strong>6</strong>.',
+              'Multiply bottoms: 3 × 4 = <strong>12</strong> → gives 6/12.',
+              'Simplify by dividing top and bottom by 6: 6÷6 = 1, 12÷6 = 2.'
+            ],
+            takeaway: 'Answer: 1/2'
+          },
+          {
+            badge: 'Boss / Unit Fractions',
+            title: 'Dividing Unit Fractions & Whole Numbers',
+            problem: 'Compare (1/4) ÷ 3 vs. 3 ÷ (1/4)',
+            steps: [
+              '<strong>(1/4) ÷ 3:</strong> Cut 1/4 into 3 smaller slices → 1 / (4 × 3) = <strong>1/12</strong>.',
+              '<strong>3 ÷ (1/4):</strong> Count how many 1/4 slices fit inside 3 wholes → 3 × 4 = <strong>12</strong>.'
+            ],
+            takeaway: 'Small ÷ Big = Smaller Fraction (1/12); Big ÷ Small = Bigger Whole (12)!'
+          }
+        ],
+        trap: 'Never add denominators straight across! 1/3 + 1/4 is NOT 2/7 — you must match the denominators first.',
+        tip: 'Pro Gamer Tip: Always check if your final fraction can be simplified by dividing top and bottom by 2, 3, or 5.'
+      },
+      multidigit: {
+        mission: 'Power through big multi-digit multiplication and divide up to 4-digit numbers by 2-digit divisors using smart chunks.',
+        visualHtml: `
+          <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;">Partial Products Box (Example: 124 × 15)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.85rem;">
+            <div class="pv-cell"><strong>124 × 10 = 1,240</strong>Tens Chunk</div>
+            <div class="pv-cell"><strong>124 × 5 = 620</strong>Ones Chunk</div>
+          </div>
+        `,
+        rules: [
+          '<strong>Break Apart (Partial Products):</strong> Split a 2-digit number into tens and ones (e.g., 24 = 20 + 4), multiply each part, then add.',
+          '<strong>Friendly Chunks for Division:</strong> Use easy multiples of the divisor like ×10, ×20, or ×5 to chip away at big dividends.',
+          '<strong>Check With Multiplication:</strong> If <em>Dividend ÷ Divisor = Quotient</em>, then <em>Quotient × Divisor</em> must equal the Dividend!'
+        ],
+        examples: [
+          {
+            badge: 'Warm-Up Skill',
+            title: '2-Digit × 1-Digit Break-Apart',
+            problem: 'Multiply 34 × 6',
+            steps: [
+              'Break 34 into tens and ones: <strong>30 + 4</strong>.',
+              'Multiply each part by 6: (30 × 6 = 180) and (4 × 6 = 24).',
+              'Add the two pieces together: 180 + 24 = <strong>204</strong>.'
+            ],
+            takeaway: 'Answer: 204'
+          },
+          {
+            badge: 'Core Skill',
+            title: '3-Digit × 2-Digit Multiplication',
+            problem: 'Multiply 124 × 15',
+            steps: [
+              'Split 15 into <strong>10 + 5</strong>.',
+              'Find 124 × 10 = <strong>1,240</strong> and 124 × 5 = <strong>620</strong>.',
+              'Add both partial products: 1,240 + 620 = <strong>1,860</strong>.'
+            ],
+            takeaway: 'Answer: 1,860'
+          },
+          {
+            badge: 'Boss / 2-Digit Division',
+            title: 'Chunking 4-Digit ÷ 2-Digit Division',
+            problem: 'Divide 576 ÷ 16',
+            steps: [
+              'Start with easy multiples of 16: 16 × 10 = 160, so 16 × 30 = <strong>480</strong>.',
+              'Subtract that chunk: 576 − 480 = <strong>96</strong> left over.',
+              'How many 16s fit in 96? 16 × 6 = 96! Add your chunks: 30 + 6 = <strong>36</strong>.'
+            ],
+            takeaway: 'Answer: 36 (Check: 36 × 16 = 576!)'
+          }
+        ],
+        trap: 'When multiplying by the tens digit (like the 2 in 24), remember it is worth 20, not 2 — always include that zero!',
+        tip: 'Pro Gamer Tip: Use the Blueprint Scratchpad to jot down your two partial products so you do not have to hold them in your head.'
+      },
+      volume: {
+        mission: 'Calculate the 3D space inside rectangular prisms and convert between standard and metric measurement units.',
+        visualHtml: `
+          <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;">NY Grade 5 Conversion Quick-Reference</div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:6px; font-size:0.8rem;">
+            <div class="pv-cell"><strong>1 ft</strong>= 12 in</div>
+            <div class="pv-cell"><strong>1 m</strong>= 100 cm</div>
+            <div class="pv-cell"><strong>1 kg</strong>= 1,000 g</div>
+            <div class="pv-cell"><strong>1 gal</strong>= 4 qt</div>
+          </div>
+        `,
+        rules: [
+          '<strong>Volume Formula:</strong> <em>V = Length × Width × Height</em> (measured in cubic units like cu ft or m³).',
+          '<strong>Missing Dimension:</strong> Multiply the two known sides first, then divide the total Volume by that product.',
+          '<strong>Composite Forts:</strong> Split a 2-part shape into two prisms, find each volume separately, and add them together.',
+          '<strong>Unit Conversions:</strong> Big unit → Small unit = MULTIPLY! Small unit → Big unit = DIVIDE.'
+        ],
+        examples: [
+          {
+            badge: 'Warm-Up Skill',
+            title: 'Volume of a Rectangular Prism',
+            problem: 'Find the volume of a chest with Length 5, Width 3, Height 4.',
+            steps: [
+              'Multiply Length × Width to find the base layer: 5 × 3 = <strong>15</strong>.',
+              'Multiply by the Height (4 layers): 15 × 4 = <strong>60</strong>.'
+            ],
+            takeaway: 'Answer: 60 cubic units'
+          },
+          {
+            badge: 'Core Skill',
+            title: 'Finding a Missing Height',
+            problem: 'Volume = 120 m³, Length = 6 m, Width = 5 m. Find Height.',
+            steps: [
+              'Multiply the two sides you know: 6 × 5 = <strong>30</strong> sq m.',
+              'Divide total Volume by 30: 120 ÷ 30 = <strong>4</strong>.'
+            ],
+            takeaway: 'Answer: 4 m'
+          },
+          {
+            badge: 'Boss / Composite & Units',
+            title: 'Composite Fort Volume + Conversions',
+            problem: 'Two stacked prisms (4×3×2 ft and 3×2×2 ft) + Convert 5 ft to inches.',
+            steps: [
+              'Prism 1: 4 × 3 × 2 = 24 cu ft. Prism 2: 3 × 2 × 2 = 12 cu ft. Total = 24 + 12 = <strong>36 cu ft</strong>.',
+              'Unit Conversion: 1 foot = 12 inches, so 5 feet = 5 × 12 = <strong>60 inches</strong>.'
+            ],
+            takeaway: 'Split composite shapes, multiply each, then ADD!'
+          }
+        ],
+        trap: 'Do NOT add length + width + height! Volume measures 3D space inside, so always MULTIPLY l × w × h.',
+        tip: 'Pro Gamer Tip: Multiply the two easiest numbers first (like 5 × 4 = 20) — multiplication works in any order!'
+      },
+      coordinates: {
+        mission: 'Navigate the first-quadrant coordinate grid like a Battle Royale map and evaluate expressions using parentheses.',
+        visualHtml: `
+          <div style="font-size:0.78rem; font-weight:800; color:var(--cyan); margin-bottom:6px; text-transform:uppercase;">Grid &amp; Order of Operations Key</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem;">
+            <div class="pv-cell"><strong>(X, Y)</strong>X = Right (East), Y = Up (North)</div>
+            <div class="pv-cell"><strong>( ) First!</strong>Parentheses → × / ÷ → + / −</div>
+          </div>
+        `,
+        rules: [
+          '<strong>Ordered Pairs (X, Y):</strong> Always move <strong>RIGHT</strong> along the bottom X-axis first, then <strong>UP</strong> along the Y-axis second.',
+          '<strong>Compass Moves:</strong> Moving East (right) adds to X; moving North (up) adds to Y.',
+          '<strong>Order of Operations:</strong> Solve inside <strong>Parentheses ( )</strong> first, then Multiply/Divide left to right, then Add/Subtract.'
+        ],
+        examples: [
+          {
+            badge: 'Warm-Up Skill',
+            title: 'Plotting Ordered Pairs (X, Y)',
+            problem: 'How do you plot the point (4, 7)?',
+            steps: [
+              'Start at the origin <strong>(0, 0)</strong> in the bottom-left corner.',
+              'Walk <strong>4</strong> units RIGHT along the X-axis.',
+              'Climb <strong>7</strong> units UP along the Y-axis and drop your pin!'
+            ],
+            takeaway: 'Right 4, Up 7 → (4, 7)'
+          },
+          {
+            badge: 'Core Skill',
+            title: 'Expressions With Parentheses',
+            problem: 'Evaluate (22 − 6) ÷ 4 + 5',
+            steps: [
+              'Step 1 (Parentheses): 22 − 6 = <strong>16</strong>.',
+              'Step 2 (Divide before Add): 16 ÷ 4 = <strong>4</strong>.',
+              'Step 3 (Add): 4 + 5 = <strong>9</strong>.'
+            ],
+            takeaway: 'Answer: 9'
+          },
+          {
+            badge: 'Boss / Map Navigation',
+            title: 'Moving East & North on the Grid',
+            problem: 'Start at (2, 3). Move 4 units East and 2 units North.',
+            steps: [
+              'East adds to X: 2 + 4 = <strong>6</strong>.',
+              'North adds to Y: 3 + 2 = <strong>5</strong>.',
+              'Combine into an ordered pair: <strong>(6, 5)</strong>.'
+            ],
+            takeaway: 'Answer: (6, 5)'
+          }
+        ],
+        trap: 'Watch out for swapped coordinates! (3, 7) and (7, 3) are completely different spots — X ALWAYS goes first.',
+        tip: 'Pro Gamer Tip: Think "Walk across the floor (X) before you climb the ladder (Y)!"'
+      }
+    };
+
+    const CATALOG = {
+      skins: [
+        { id: 'skin_knight', name: 'Cyber Knight', cost: 0 },
+        { id: 'skin_slurp', name: 'Slurp Trooper', cost: 120 },
+        { id: 'skin_llama', name: 'Neon Llama', cost: 180 },
+        { id: 'skin_drift', name: 'Storm Drift', cost: 250 },
+        { id: 'skin_midas', name: 'Gold Champion', cost: 350 }
+      ],
+      pickaxes: [
+        { id: 'pick_default', name: 'Alloy Harvester', cost: 0 },
+        { id: 'pick_plasma', name: 'Plasma Edge', cost: 100 },
+        { id: 'pick_slurp', name: 'Slurp Smasher', cost: 160 },
+        { id: 'pick_mythic', name: 'Mythic Star Axe', cost: 260 }
+      ],
+      banners: [
+        { id: 'ban_navy', name: 'Midnight Drop', cost: 0, bg: 'linear-gradient(135deg, #1e3a8a, #0f172a)' },
+        { id: 'ban_storm', name: 'Storm Surge', cost: 80, bg: 'linear-gradient(135deg, #7e22ce, #ec4899)' },
+        { id: 'ban_slurp', name: 'Slurp Splash', cost: 120, bg: 'linear-gradient(135deg, #0284c7, #22d3ee)' },
+        { id: 'ban_gold', name: 'Victory Crown', cost: 200, bg: 'linear-gradient(135deg, #f59e0b, #fef08a)' }
+      ],
+      titles: [
+        { id: 'title_rookie', name: 'Rookie Dropper', unlockHint: 'Starter Title' },
+        { id: 'title_streak', name: 'Combo Striker', unlockHint: 'Reach a 3+ Streak or Supply Crate' },
+        { id: 'title_sharp', name: '100% Sharpshooter', unlockHint: 'Get 100% in a match or Supply Crate' },
+        { id: 'title_explorer', name: 'Island Explorer', unlockHint: 'Win at 3 different POIs' },
+        { id: 'title_boss', name: 'Mythic Slayer', unlockHint: 'Defeat any Mythic Boss' },
+        { id: 'title_legend', name: 'NY Grade 5 Legend', unlockHint: 'Solve 25 questions correctly' }
+      ]
+    };
+
+    const QUESTS = [
+      {
+        id: 'q_first_win',
+        title: 'First Drop Victory',
+        desc: 'Complete your first 5-question match at any Island POI.',
+        target: 1,
+        progressFn: s => s.totalMatches,
+        rewardGold: 60,
+        rewardXp: 40,
+        rewardCrate: 1,
+        rewardTitle: null
+      },
+      {
+        id: 'q_hot_streak',
+        title: 'Combo Striker',
+        desc: 'Hit a 3-answer streak without missing.',
+        target: 3,
+        progressFn: s => s.bestStreak,
+        rewardGold: 75,
+        rewardXp: 50,
+        rewardCrate: 0,
+        rewardTitle: 'title_streak'
+      },
+      {
+        id: 'q_sharpshooter',
+        title: 'Flawless Victory',
+        desc: 'Finish any match with 100% first-try accuracy.',
+        target: 1,
+        progressFn: s => s.perfectMatches || 0,
+        rewardGold: 100,
+        rewardXp: 75,
+        rewardCrate: 1,
+        rewardTitle: 'title_sharp'
+      },
+      {
+        id: 'q_explorer',
+        title: 'Island Explorer',
+        desc: 'Win at least 1 match at 3 different POIs.',
+        target: 3,
+        progressFn: s => POIS.filter(p => (s.pois[p.id]?.matchesCleared || 0) >= 1).length,
+        rewardGold: 120,
+        rewardXp: 90,
+        rewardCrate: 1,
+        rewardTitle: 'title_explorer'
+      },
+      {
+        id: 'q_boss_hunter',
+        title: 'Mythic Boss Hunter',
+        desc: 'Defeat any Mythic Boss after clearing 3 matches at a POI.',
+        target: 1,
+        progressFn: s => POIS.reduce((sum, p) => sum + (s.pois[p.id]?.bossDefeated || 0), 0),
+        rewardGold: 150,
+        rewardXp: 120,
+        rewardCrate: 1,
+        rewardTitle: 'title_boss'
+      },
+      {
+        id: 'q_math_legend',
+        title: 'NY Grade 5 Legend',
+        desc: 'Solve 25 total math problems correctly on the first try across the Island.',
+        target: 25,
+        progressFn: s => POIS.reduce((sum, p) => sum + (s.pois[p.id]?.correct || 0), 0),
+        rewardGold: 200,
+        rewardXp: 150,
+        rewardCrate: 2,
+        rewardTitle: 'title_legend'
+      }
+    ];
+
+    const BATTLE_PASS = [
+      { tier: 1, xpReq: 0, label: 'Starter Drop', rewardType: 'gold', amount: 50 },
+      { tier: 2, xpReq: 100, label: 'Supply Stash', rewardType: 'gold', amount: 75 },
+      { tier: 3, xpReq: 220, label: 'Storm Surge Banner', rewardType: 'item', itemId: 'ban_storm' },
+      { tier: 4, xpReq: 360, label: 'Gold Vault', rewardType: 'gold', amount: 100 },
+      { tier: 5, xpReq: 520, label: 'Plasma Edge Pickaxe', rewardType: 'item', itemId: 'pick_plasma' },
+      { tier: 6, xpReq: 700, label: 'Loot Llama Bars', rewardType: 'gold', amount: 125 },
+      { tier: 7, xpReq: 900, label: 'Slurp Trooper Skin', rewardType: 'item', itemId: 'skin_slurp' },
+      { tier: 8, xpReq: 1120, label: 'Mega Gold Drop', rewardType: 'gold', amount: 175 },
+      { tier: 9, xpReq: 1360, label: 'Victory Crown Banner', rewardType: 'item', itemId: 'ban_gold' },
+      { tier: 10, xpReq: 1650, label: 'Gold Champion Skin', rewardType: 'item', itemId: 'skin_midas' }
+    ];
+
+    /* =====================================================================
+       2. PERSISTENT STATE MANAGEMENT (Defensive localStorage)
+       ===================================================================== */
+    function getDefaultState() {
+      const poiStats = {};
+      POIS.forEach(p => {
+        poiStats[p.id] = { matchesCleared: 0, bossDefeated: 0, correct: 0, attempted: 0 };
+      });
+      return {
+        xp: 0,
+        gold: 50,
+        streak: 0,
+        bestStreak: 0,
+        totalMatches: 0,
+        perfectMatches: 0,
+        crates: 1,
+        claimedQuests: [],
+        claimedTiers: [],
+        ownedItems: ['skin_knight', 'pick_default', 'ban_navy'],
+        unlockedTitles: ['title_rookie'],
+        equipped: { skin: 'skin_knight', pickaxe: 'pick_default', banner: 'ban_navy', title: 'title_rookie' },
+        settings: { sound: true, reducedMotion: false, dyslexiaFont: false, stormRush: false },
+        pois: poiStats
+      };
+    }
+
+    function loadState() {
+      const def = getDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...def,
+          ...parsed,
+          claimedQuests: Array.isArray(parsed.claimedQuests) ? parsed.claimedQuests : [],
+          unlockedTitles: Array.isArray(parsed.unlockedTitles) && parsed.unlockedTitles.length ? parsed.unlockedTitles : ['title_rookie'],
+          equipped: { ...def.equipped, ...(parsed.equipped || {}) },
+          settings: { ...def.settings, ...(parsed.settings || {}) },
+          pois: { ...def.pois }
+        };
+        POIS.forEach(p => {
+          merged.pois[p.id] = { ...def.pois[p.id], ...((parsed.pois && parsed.pois[p.id]) || {}) };
+        });
+        return merged;
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore private browsing storage limits
+      }
+    }
+
+    function getCurrentTier() {
+      let tier = 1;
+      for (const bp of BATTLE_PASS) {
+        if (state.xp >= bp.xpReq) tier = bp.tier;
+      }
+      return tier;
+    }
+
+    /* =====================================================================
+       3. WEB AUDIO API SYNTH SOUND ENGINE (Zero External Audio Files)
+       ===================================================================== */
+    let audioCtx = null;
+    function playTone(freq, dur, type = 'triangle', gainVal = 0.12, delay = 0) {
+      if (!state.settings.sound) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      } catch (e) {
+        // Safe audio fallback
+      }
+    }
+
+    const SFX = {
+      click() { playTone(520, 0.06, 'sine', 0.07); },
+      correct() {
+        playTone(523.25, 0.11, 'triangle', 0.14, 0);
+        playTone(659.25, 0.11, 'triangle', 0.14, 0.08);
+        playTone(783.99, 0.18, 'triangle', 0.14, 0.16);
+      },
+      wrong() {
+        playTone(240, 0.16, 'sine', 0.1, 0);
+        playTone(195, 0.18, 'sine', 0.08, 0.12);
+      },
+      shield() {
+        playTone(440, 0.12, 'sine', 0.1, 0);
+        playTone(587.33, 0.18, 'sine', 0.1, 0.1);
+      },
+      bossHit() {
+        playTone(160, 0.12, 'sawtooth', 0.12, 0);
+        playTone(660, 0.14, 'triangle', 0.14, 0.07);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, 0.22, 'triangle', 0.15, i * 0.1);
+        });
+      }
+    };
+
+    /* =====================================================================
+       4. INLINE SVG RENDERERS (Avatars, Pickaxes, 3D Prisms, Coord Grid)
+       ===================================================================== */
+    function renderSkinSVG(skinId, size = 64) {
+      const palettes = {
+        skin_knight: { helm: '#38bdf8', visor: '#0f172a', accent: '#ffd43b' },
+        skin_slurp:  { helm: '#22d3ee', visor: '#ecfeff', accent: '#3b82f6' },
+        skin_llama:  { helm: '#c084fc', visor: '#f472b6', accent: '#38bdf8' },
+        skin_drift:  { helm: '#f8fafc', visor: '#e879f9', accent: '#f59e0b' },
+        skin_midas:  { helm: '#facc15', visor: '#1e1b4b', accent: '#fef08a' }
+      };
+      const p = palettes[skinId] || palettes.skin_knight;
+      const isLlama = skinId === 'skin_llama';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="36" fill="rgba(15,23,42,0.55)"/>
+          ${isLlama ? `<polygon points="24,22 30,6 36,22" fill="${p.helm}"/><polygon points="44,22 50,6 56,22" fill="${p.helm}"/>` : ''}
+          <rect x="20" y="20" width="40" height="36" rx="14" fill="${p.helm}" stroke="#fff" stroke-width="2.5"/>
+          <rect x="25" y="30" width="30" height="12" rx="6" fill="${p.visor}"/>
+          <circle cx="33" cy="36" r="2.8" fill="${p.accent}"/>
+          <circle cx="47" cy="36" r="2.8" fill="${p.accent}"/>
+          <path d="M22,64 C22,54 58,54 58,64 L58,72 L22,72 Z" fill="${p.accent}" stroke="#0f172a" stroke-width="2"/>
+        </svg>
+      `;
+    }
+
+    function renderPickaxeSVG(pickId, size = 56) {
+      const colors = {
+        pick_default: { head: '#94a3b8', glow: '#38bdf8' },
+        pick_plasma:  { head: '#a855f7', glow: '#00e5ff' },
+        pick_slurp:   { head: '#38bdf8', glow: '#4ade80' },
+        pick_mythic:  { head: '#ffd43b', glow: '#f472b6' }
+      };
+      const c = colors[pickId] || colors.pick_default;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <line x1="16" y1="52" x2="46" y2="22" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          <path d="M24,14 C36,8 50,14 54,28 L44,26 C42,20 35,17 28,20 Z" fill="${c.head}" stroke="${c.glow}" stroke-width="2.5"/>
+          <circle cx="44" cy="24" r="4" fill="${c.glow}"/>
+        </svg>
+      `;
+    }
+
+    function renderPrismSVG(l, w, h) {
+      return `
+        <svg width="260" height="175" viewBox="0 0 260 175" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="48,58 158,58 202,32 92,32" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2.5"/>
+          <polygon points="48,58 158,58 158,136 48,136" fill="rgba(0,229,255,0.16)" stroke="#00e5ff" stroke-width="2.5"/>
+          <polygon points="158,58 202,32 202,110 158,136" fill="rgba(168,85,247,0.22)" stroke="#a855f7" stroke-width="2.5"/>
+          <text x="103" y="156" text-anchor="middle" fill="#ffd43b" font-weight="900" font-size="14">Length = ${l}</text>
+          <text x="206" y="138" text-anchor="middle" fill="#e879f9" font-weight="900" font-size="13">Width = ${w}</text>
+          <text x="24" y="102" text-anchor="middle" fill="#4ade80" font-weight="900" font-size="13">H = ${h}</text>
+        </svg>
+      `;
+    }
+
+    function renderCoordGridSVG(point = null, interactive = false) {
+      const pad = 32;
+      const step = 22;
+      const maxVal = 10;
+      const size = pad * 2 + step * maxVal;
+      let lines = '';
+      let labels = '';
+      for (let i = 0; i <= maxVal; i++) {
+        const xPos = pad + i * step;
+        const yPos = pad + (maxVal - i) * step;
+        lines += `<line x1="${xPos}" y1="${pad}" x2="${xPos}" y2="${pad + maxVal * step}" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>`;
+        lines += `<line x1="${pad}" y1="${yPos}" x2="${pad + maxVal * step}" y2="${yPos}" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>`;
+        labels += `<text x="${xPos}" y="${pad + maxVal * step + 16}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">${i}</text>`;
+        labels += `<text x="${pad - 14}" y="${yPos + 4}" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="700">${i}</text>`;
+      }
+      let beacon = '';
+      if (point) {
+        const bx = pad + point.x * step;
+        const by = pad + (maxVal - point.y) * step;
+        beacon = `
+          <circle cx="${bx}" cy="${by}" r="11" fill="rgba(255,212,59,0.3)"/>
+          <circle cx="${bx}" cy="${by}" r="6" fill="#ffd43b" stroke="#fff" stroke-width="2"/>
+        `;
+      }
+      return `
+        <svg id="coordSvg" width="284" height="284" viewBox="0 0 ${size} ${size}"
+             data-pad="${pad}" data-step="${step}" data-max="${maxVal}"
+             style="${interactive ? 'cursor: crosshair;' : ''}" xmlns="http://www.w3.org/2000/svg">
+          ${lines}
+          <line x1="${pad}" y1="${pad + maxVal * step}" x2="${pad + maxVal * step + 6}" y2="${pad + maxVal * step}" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="${pad}" y1="${pad + maxVal * step}" x2="${pad}" y2="${pad - 6}" stroke="#00e5ff" stroke-width="2.5"/>
+          <text x="${pad + maxVal * step + 12}" y="${pad + maxVal * step + 4}" fill="#00e5ff" font-size="12" font-weight="900">X</text>
+          <text x="${pad}" y="${pad - 12}" text-anchor="middle" fill="#00e5ff" font-size="12" font-weight="900">Y</text>
+          ${labels}
+          ${beacon}
+          <g id="coordMarkerLayer"></g>
+        </svg>
+      `;
+    }
+
+    /* =====================================================================
+       5. NY GRADE 5 MATH QUESTION GENERATORS (All 5 POIs + Explanations)
+       ===================================================================== */
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function formatFrac(n, d) {
+      if (n === 0) return '0';
+      const g = gcd(Math.abs(n), Math.abs(d));
+      const sn = n / g;
+      const sd = d / g;
+      return sd === 1 ? String(sn) : `${sn}/${sd}`;
+    }
+
+    function buildUniqueChoices(correctStr, candidates, fallbackFn = null) {
+      const set = new Set([String(correctStr)]);
+      for (const c of candidates) {
+        if (set.size >= 4) break;
+        if (c !== undefined && c !== null && String(c).trim() !== '' && !String(c).includes('NaN') && String(c) !== String(correctStr)) {
+          set.add(String(c));
+        }
+      }
+      let guard = 1;
+      while (set.size < 4 && guard < 40) {
+        const extra = fallbackFn ? fallbackFn(guard) : null;
+        if (extra && !String(extra).includes('NaN')) {
+          set.add(String(extra));
+        } else {
+          const numMatch = String(correctStr).match(/^-?\d+(\.\d+)?$/);
+          if (numMatch) {
+            const decimals = (String(correctStr).split('.')[1] || '').length;
+            const val = Number(correctStr) + guard;
+            set.add(decimals > 0 ? val.toFixed(decimals) : String(val));
+          } else {
+            set.add(`${guard + 1}`);
+          }
+        }
+        guard++;
+      }
+      return shuffle(Array.from(set));
+    }
+
+    // --- POI 1: DECIMAL DOCKS (NY-5.NBT.A.3, A.4, B.7) ---
+    function genDecimalQuestion(level) {
+      if (level === 'warmup') {
+        if (Math.random() < 0.5) {
+          const whole = randInt(2, 18);
+          const tenths = randInt(1, 8);
+          const hundredths = randInt(1, 9);
+          const numStr = `${whole}.${tenths}${hundredths}`;
+          // Exact integer-based rounding avoids IEEE-754 float quirks (e.g., 17.15 * 10)
+          const roundedTenths = hundredths >= 5 ? tenths + 1 : tenths;
+          const rounded = `${whole}.${roundedTenths}`;
+          const other = hundredths >= 5 ? `${whole}.${tenths}` : `${whole}.${tenths + 1}`;
+          return {
+            prompt: `Round ${numStr} to the nearest tenth.`,
+            answer: rounded,
+            choices: buildUniqueChoices(rounded, [other, `${whole + 1}.0`, `${whole}.${Math.max(0, tenths - 1)}`]),
+            hints: [
+              `Find the tenths digit (1 spot after the decimal): it is ${tenths}.`,
+              `Peek at the hundredths digit right next to it: it is ${hundredths}.`,
+              `If the hundredths digit is 5 or more, round the tenths digit UP; if 4 or less, keep it the same!`
+            ],
+            explanation: `In ${numStr}, the tenths digit is ${tenths} and the hundredths digit is ${hundredths}. Because ${hundredths} is ${hundredths >= 5 ? '5 or greater, we round UP' : 'less than 5, we keep the tenths digit the same'}, giving ${rounded}.`
+          };
+        } else {
+          const pool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+          const [w, d1, d2, d3, extraDigit] = pool;
+          const places = [
+            { name: 'tenths', digit: d1 },
+            { name: 'hundredths', digit: d2 },
+            { name: 'thousandths', digit: d3 }
+          ];
+          const pick = places[randInt(0, 2)];
+          return {
+            prompt: `In the number ${w}.${d1}${d2}${d3}, which digit is in the ${pick.name} place?`,
+            answer: String(pick.digit),
+            choices: buildUniqueChoices(String(pick.digit), [String(w), String(d1), String(d2), String(d3), String(extraDigit)]),
+            hints: [
+              `Count places to the right of the decimal point: 1st = tenths, 2nd = hundredths, 3rd = thousandths.`,
+              `Match each digit in .${d1}${d2}${d3} to its place value.`,
+              `Which digit sits in the ${pick.name} spot?`
+            ],
+            explanation: `After the decimal point in ${w}.${d1}${d2}${d3}, ${d1} is in the tenths place, ${d2} is in the hundredths place, and ${d3} is in the thousandths place. So the ${pick.name} digit is ${pick.digit}.`
+          };
+        }
+      }
+
+      if (level === 'boss') {
+        const price1 = Number((randInt(12, 35) / 10).toFixed(2));
+        const price2 = Number((randInt(15, 42) / 10).toFixed(2));
+        const shieldsTotal = (price1 * 2).toFixed(2);
+        const total = (price1 * 2 + price2).toFixed(2);
+        const startGold = 15.0;
+        const change = (startGold - Number(total)).toFixed(2);
+        return {
+          prompt: `BOSS CHALLENGE: You have 15.00 Energy Cells. You buy 2 Mini Shields at ${price1.toFixed(2)} each and 1 Medkit for ${price2.toFixed(2)}. How many Energy Cells do you have left?`,
+          answer: change,
+          choices: buildUniqueChoices(change, [
+            total,
+            (Number(change) + 1).toFixed(2),
+            (startGold - price1 - price2).toFixed(2),
+            (Number(change) + 0.5).toFixed(2)
+          ]),
+          hints: [
+            `Step 1: Find the cost of 2 Mini Shields (${price1.toFixed(2)} + ${price1.toFixed(2)}).`,
+            `Step 2: Add the Medkit cost (${price2.toFixed(2)}) to get your total spent.`,
+            `Step 3: Subtract your total spent from 15.00 with the decimals lined up!`
+          ],
+          explanation: `2 Mini Shields cost ${price1.toFixed(2)} × 2 = ${shieldsTotal}. Adding the Medkit (${price2.toFixed(2)}) gives ${total} spent. Subtracting from 15.00: 15.00 − ${total} = ${change} Energy Cells left.`
+        };
+      }
+
+      const mode = randInt(0, 2);
+      if (mode === 0) {
+        const a = randInt(125, 685) / 100;
+        const b = randInt(115, 495) / 100;
+        const ans = (a + b).toFixed(2);
+        return {
+          prompt: `Add the decimals: ${a.toFixed(2)} + ${b.toFixed(2)}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            (a + b + 0.1).toFixed(2),
+            (a + b - 0.1).toFixed(2),
+            (a + b + 1).toFixed(2)
+          ]),
+          hints: [
+            `Stack ${a.toFixed(2)} and ${b.toFixed(2)} on your Blueprint Scratchpad with the decimal points lined up.`,
+            `Add the hundredths column first, then tenths, then ones.`,
+            `Drop the decimal point straight down into your answer!`
+          ],
+          explanation: `Lining up the decimal points and adding column by column (hundredths, tenths, ones): ${a.toFixed(2)} + ${b.toFixed(2)} = ${ans}.`
+        };
+      } else if (mode === 1) {
+        const a = randInt(550, 990) / 100;
+        const b = randInt(125, 480) / 100;
+        const ans = (a - b).toFixed(2);
+        return {
+          prompt: `Subtract the decimals: ${a.toFixed(2)} - ${b.toFixed(2)}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            (a - b + 0.1).toFixed(2),
+            (a - b - 0.1).toFixed(2),
+            (a + b).toFixed(2)
+          ]),
+          hints: [
+            `Line up the decimal points: ${a.toFixed(2)} on top, ${b.toFixed(2)} below.`,
+            `Subtract from right to left (hundredths → tenths → ones), regrouping if needed.`,
+            `Bring the decimal point straight down!`
+          ],
+          explanation: `Lining up the decimal points and subtracting each place value from right to left gives ${a.toFixed(2)} − ${b.toFixed(2)} = ${ans}.`
+        };
+      } else {
+        const aTenths = randInt(12, 45);
+        const a = aTenths / 10;
+        const mult = randInt(3, 6);
+        const wholeProduct = aTenths * mult;
+        const ans = (wholeProduct / 10).toFixed(1);
+        return {
+          prompt: `Multiply: ${a.toFixed(1)} × ${mult}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            ((wholeProduct / 10) + 1).toFixed(1),
+            (wholeProduct / 100).toFixed(2),
+            (a + mult).toFixed(1)
+          ]),
+          hints: [
+            `Ignore the decimal for a second and multiply ${aTenths} × ${mult}.`,
+            `Count how many decimal places are in ${a.toFixed(1)} (there is 1).`,
+            `Move the decimal point 1 spot from the right in your product!`
+          ],
+          explanation: `Multiply as whole numbers: ${aTenths} × ${mult} = ${wholeProduct}. Since ${a.toFixed(1)} has 1 decimal place, place the decimal 1 spot from the right to get ${ans}.`
+        };
+      }
+    }
+
+    // --- POI 2: FRACTION FACTORY (NY-5.NF.A.1, B.4, B.7) ---
+    function genFractionQuestion(level) {
+      if (level === 'warmup') {
+        const pairs = [
+          { n1: 1, d1: 2, n2: 1, d2: 4 },
+          { n1: 1, d1: 3, n2: 1, d2: 6 },
+          { n1: 2, d1: 5, n2: 1, d2: 10 },
+          { n1: 1, d1: 4, n2: 3, d2: 8 }
+        ];
+        const p = pairs[randInt(0, pairs.length - 1)];
+        const mult = p.d2 / p.d1;
+        const num = p.n1 * mult + p.n2;
+        const ans = formatFrac(num, p.d2);
+        return {
+          prompt: `Add the fractions: ${p.n1}/${p.d1} + ${p.n2}/${p.d2}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            `${p.n1 + p.n2}/${p.d1 + p.d2}`,
+            formatFrac(num + 1, p.d2),
+            formatFrac(Math.max(1, num - 1), p.d2)
+          ], g => formatFrac(num + g + 1, p.d2)),
+          hints: [
+            `Find a common denominator: ${p.d2} is a multiple of ${p.d1}!`,
+            `Convert ${p.n1}/${p.d1} by multiplying top and bottom by ${mult} to get ${p.n1 * mult}/${p.d2}.`,
+            `Now add the numerators over ${p.d2} and simplify if possible!`
+          ],
+          explanation: `Convert ${p.n1}/${p.d1} to ${p.n1 * mult}/${p.d2} so both fractions share the denominator ${p.d2}. Then add numerators: ${p.n1 * mult}/${p.d2} + ${p.n2}/${p.d2} = ${num}/${p.d2}, which simplifies to ${ans}.`
+        };
+      }
+
+      if (level === 'boss') {
+        const jugs = randInt(2, 4);
+        const unit = randInt(3, 5);
+        const totalCups = jugs * unit;
+        return {
+          prompt: `BOSS CHALLENGE: Your squad finds ${jugs} full Slurp Jugs. Each teammate drinks 1/${unit} of a jug. How many teammates can get a Slurp serving?`,
+          answer: String(totalCups),
+          choices: buildUniqueChoices(String(totalCups), [
+            String(jugs + unit),
+            `1/${totalCups}`,
+            String(totalCups - 2),
+            String(totalCups + unit)
+          ]),
+          hints: [
+            `You are dividing ${jugs} whole jugs into servings of size 1/${unit}: ${jugs} ÷ (1/${unit}).`,
+            `Ask yourself: how many 1/${unit} servings are in 1 whole jug? (${unit} servings!)`,
+            `Multiply the number of jugs (${jugs}) by ${unit} servings per jug!`
+          ],
+          explanation: `Each 1 whole jug contains ${unit} servings of 1/${unit}. With ${jugs} jugs, ${jugs} ÷ (1/${unit}) = ${jugs} × ${unit} = ${totalCups} teammates.`
+        };
+      }
+
+      const mode = randInt(0, 2);
+      if (mode === 0) {
+        const combos = [
+          { n1: 1, d1: 3, n2: 1, d2: 4 },
+          { n1: 2, d1: 3, n2: 1, d2: 4 },
+          { n1: 1, d1: 2, n2: 2, d2: 5 },
+          { n1: 3, d1: 4, n2: 1, d2: 6 }
+        ];
+        const c = combos[randInt(0, combos.length - 1)];
+        const lcm = (c.d1 * c.d2) / gcd(c.d1, c.d2);
+        const a1 = c.n1 * (lcm / c.d1);
+        const a2 = c.n2 * (lcm / c.d2);
+        const ans = formatFrac(a1 + a2, lcm);
+        return {
+          prompt: `Add and simplify: ${c.n1}/${c.d1} + ${c.n2}/${c.d2}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            `${c.n1 + c.n2}/${c.d1 + c.d2}`,
+            formatFrac(a1 + a2 + 1, lcm),
+            formatFrac(Math.abs(a1 - a2) || 1, lcm)
+          ], g => formatFrac(a1 + a2 + g + 1, lcm)),
+          hints: [
+            `Find a common denominator for ${c.d1} and ${c.d2}: ${lcm} works great.`,
+            `Rewrite both fractions over ${lcm}: ${c.n1}/${c.d1} = ${a1}/${lcm} and ${c.n2}/${c.d2} = ${a2}/${lcm}.`,
+            `Add the numerators (${a1} + ${a2}) over ${lcm} and simplify!`
+          ],
+          explanation: `Using the common denominator ${lcm}, ${c.n1}/${c.d1} = ${a1}/${lcm} and ${c.n2}/${c.d2} = ${a2}/${lcm}. Adding numerators gives ${a1 + a2}/${lcm}, which simplifies to ${ans}.`
+        };
+      } else if (mode === 1) {
+        const n1 = randInt(1, 3), d1 = randInt(4, 6);
+        const n2 = randInt(1, 3), d2 = randInt(4, 5);
+        const rawN = n1 * n2;
+        const rawD = d1 * d2;
+        const ans = formatFrac(rawN, rawD);
+        return {
+          prompt: `Multiply and simplify: ${n1}/${d1} × ${n2}/${d2}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            formatFrac(n1 + n2, d1 + d2),
+            formatFrac(rawN + 1, rawD),
+            formatFrac(n1 * d2, d1 * n2)
+          ], g => formatFrac(rawN + g + 1, rawD)),
+          hints: [
+            `Multiply straight across: numerator × numerator and denominator × denominator.`,
+            `Top: ${n1} × ${n2}. Bottom: ${d1} × ${d2}.`,
+            `Check if the top and bottom can be divided by a common factor to simplify!`
+          ],
+          explanation: `Multiply straight across: (${n1} × ${n2}) / (${d1} × ${d2}) = ${rawN}/${rawD}. Simplifying gives ${ans}.`
+        };
+      } else {
+        const d = randInt(2, 6);
+        const w = randInt(2, 5);
+        const ans = `1/${d * w}`;
+        return {
+          prompt: `Divide: (1/${d}) ÷ ${w}`,
+          answer: ans,
+          choices: buildUniqueChoices(ans, [
+            `${w}/${d}`,
+            `1/${d + w}`,
+            String(d * w),
+            `1/${d * w + 1}`
+          ]),
+          hints: [
+            `Picture 1/${d} of a pizza split equally among ${w} teammates.`,
+            `Each piece gets ${w} times smaller!`,
+            `Keep 1 in the numerator and multiply the denominator ${d} by ${w}.`
+          ],
+          explanation: `Splitting 1/${d} into ${w} equal parts makes pieces that are ${w} times smaller: 1 / (${d} × ${w}) = ${ans}.`
+        };
+      }
+    }
+
+    // --- POI 3: MEGA-DIGIT MEADOWS (NY-5.NBT.B.5, B.6) ---
+    function genMultiDigitQuestion(level) {
+      if (level === 'warmup') {
+        const a = randInt(12, 35);
+        const b = randInt(4, 9);
+        const ans = a * b;
+        const tens = Math.floor(a / 10) * 10;
+        const ones = a % 10;
+        return {
+          prompt: `Warm-Up Multiplication: ${a} × ${b}`,
+          answer: String(ans),
+          choices: buildUniqueChoices(String(ans), [
+            String(ans + b),
+            String(ans - b),
+            String(ans + 10)
+          ]),
+          hints: [
+            `Break ${a} into tens and ones: ${tens} + ${ones}.`,
+            `Multiply each part by ${b}: (${tens} × ${b}) and (${ones} × ${b}).`,
+            `Add the two partial products together!`
+          ],
+          explanation: `Break ${a} into ${tens} + ${ones}. Then (${tens} × ${b}) = ${tens * b} and (${ones} × ${b}) = ${ones * b}. Adding them gives ${tens * b} + ${ones * b} = ${ans}.`
+        };
+      }
+
+      if (level === 'boss') {
+        const crates = randInt(14, 22);
+        const woodPerCrate = randInt(25, 45);
+        const squad = 5;
+        const exactWood = Math.ceil(woodPerCrate / 5) * 5;
+        const exactTotal = crates * exactWood;
+        const perPlayer = exactTotal / squad;
+        return {
+          prompt: `BOSS CHALLENGE: Your squad loots ${crates} supply crates. Each crate has ${exactWood} wood. If you split all the wood equally among ${squad} players, how much wood does each player get?`,
+          answer: String(perPlayer),
+          choices: buildUniqueChoices(String(perPlayer), [
+            String(exactTotal),
+            String(perPlayer + exactWood),
+            String(perPlayer - 10)
+          ]),
+          hints: [
+            `Step 1: Find the total wood by multiplying ${crates} × ${exactWood}.`,
+            `Step 2: Divide that total equally among ${squad} players.`,
+            `Shortcut: Divide ${exactWood} ÷ ${squad} first, then multiply by ${crates}!`
+          ],
+          explanation: `Total wood is ${crates} × ${exactWood} = ${exactTotal}. Dividing equally among ${squad} players: ${exactTotal} ÷ ${squad} = ${perPlayer} wood each.`
+        };
+      }
+
+      if (Math.random() < 0.5) {
+        const a = randInt(112, 264);
+        const b = randInt(12, 24);
+        const tens = Math.floor(b / 10) * 10;
+        const ones = b % 10;
+        const ans = a * b;
+        return {
+          prompt: `Multiply: ${a} × ${b}`,
+          answer: String(ans),
+          choices: buildUniqueChoices(String(ans), [
+            String(ans + 100),
+            String(ans - 20),
+            String(a * (b - 1))
+          ]),
+          hints: [
+            `Split ${b} into ${tens} + ${ones}.`,
+            `First find ${a} × ${tens} = ${a * tens}.`,
+            `Next find ${a} × ${ones} and add both partial products together!`
+          ],
+          explanation: `Split ${b} into ${tens} + ${ones}. Part 1: ${a} × ${tens} = ${a * tens}. Part 2: ${a} × ${ones} = ${a * ones}. Add them: ${a * tens} + ${a * ones} = ${ans}.`
+        };
+      } else {
+        const divisor = randInt(12, 25);
+        const quotient = randInt(24, 68);
+        const dividend = divisor * quotient;
+        const tensQ = Math.floor(quotient / 10) * 10;
+        const onesQ = quotient % 10;
+        return {
+          prompt: `Divide: ${dividend.toLocaleString()} ÷ ${divisor}`,
+          answer: String(quotient),
+          choices: buildUniqueChoices(String(quotient), [
+            String(quotient + 2),
+            String(quotient - 3),
+            String(quotient + 10)
+          ]),
+          hints: [
+            `Use friendly multiples of ${divisor}: ${divisor} × 10 = ${divisor * 10}.`,
+            `Chunk out ${tensQ} groups of ${divisor}: ${tensQ} × ${divisor} = ${tensQ * divisor}.`,
+            `Subtract ${tensQ * divisor} from ${dividend} to see how many more ${divisor}s fit!`
+          ],
+          explanation: `${tensQ} × ${divisor} = ${tensQ * divisor}. That leaves ${dividend - tensQ * divisor}, and ${dividend - tensQ * divisor} ÷ ${divisor} = ${onesQ}. Adding the chunks: ${tensQ} + ${onesQ} = ${quotient}.`
+        };
+      }
+    }
+
+    // --- POI 4: VOLUME VAULT (NY-5.MD.A.1, C.5) ---
+    function genVolumeQuestion(level) {
+      if (level === 'warmup') {
+        const l = randInt(3, 7), w = randInt(2, 5), h = randInt(2, 5);
+        const vol = l * w * h;
+        return {
+          prompt: `Find the volume of this rectangular loot chest (in cubic units).`,
+          visual: renderPrismSVG(l, w, h),
+          answer: `${vol} cubic units`,
+          choices: buildUniqueChoices(`${vol} cubic units`, [
+            `${l + w + h} cubic units`,
+            `${l * w} cubic units`,
+            `${vol + l} cubic units`
+          ], g => `${vol + g * 2} cubic units`),
+          hints: [
+            `Use the Volume formula: V = Length × Width × Height.`,
+            `First multiply Length × Width: ${l} × ${w} = ${l * w}.`,
+            `Now multiply ${l * w} by the Height (${h})!`
+          ],
+          explanation: `Using V = l × w × h: ${l} × ${w} × ${h} = ${l * w} × ${h} = ${vol} cubic units.`
+        };
+      }
+
+      if (level === 'boss') {
+        const l1 = randInt(4, 6), w1 = randInt(3, 4), h1 = randInt(2, 4);
+        const l2 = randInt(3, 5), w2 = randInt(2, 3), h2 = randInt(2, 3);
+        const v1 = l1 * w1 * h1;
+        const v2 = l2 * w2 * h2;
+        const total = v1 + v2;
+        return {
+          prompt: `BOSS CHALLENGE: A fort is built from 2 rectangular prisms! Base prism: ${l1}×${w1}×${h1} ft. Top tower: ${l2}×${w2}×${h2} ft. What is the TOTAL volume?`,
+          answer: `${total} cu ft`,
+          choices: buildUniqueChoices(`${total} cu ft`, [
+            `${v1} cu ft`,
+            `${Math.abs(v1 - v2) || v2} cu ft`,
+            `${total + 12} cu ft`
+          ], g => `${total + g * 4} cu ft`),
+          hints: [
+            `Step 1: Find the volume of the base prism (${l1} × ${w1} × ${h1}).`,
+            `Step 2: Find the volume of the top tower (${l2} × ${w2} × ${h2}).`,
+            `Step 3: Add both volumes together for the total fort volume!`
+          ],
+          explanation: `Base prism volume = ${l1} × ${w1} × ${h1} = ${v1} cu ft. Top tower volume = ${l2} × ${w2} × ${h2} = ${v2} cu ft. Total volume = ${v1} + ${v2} = ${total} cu ft.`
+        };
+      }
+
+      if (Math.random() < 0.55) {
+        const l = randInt(4, 9), w = randInt(3, 6), h = randInt(3, 7);
+        const vol = l * w * h;
+        return {
+          prompt: `A Vault Crate has a volume of ${vol} cubic meters. Its length is ${l} m and its width is ${w} m. What is its height?`,
+          visual: renderPrismSVG(l, w, '?'),
+          answer: `${h} m`,
+          choices: buildUniqueChoices(`${h} m`, [
+            `${h + 2} m`,
+            `${Math.max(1, h - 1)} m`,
+            `${l * w} m`
+          ], g => `${h + g + 2} m`),
+          hints: [
+            `Start with V = l × w × h, so ${vol} = ${l} × ${w} × h.`,
+            `Multiply length and width first: ${l} × ${w} = ${l * w}.`,
+            `Divide the total volume (${vol}) by ${l * w} to find the missing height!`
+          ],
+          explanation: `First find the base area: ${l} × ${w} = ${l * w} sq m. Then divide the total volume by the base area: ${vol} ÷ ${l * w} = ${h} m.`
+        };
+      } else {
+        const convs = [
+          { from: 'feet', singular: 'foot', to: 'inches', factor: 12, n: randInt(3, 9) },
+          { from: 'meters', singular: 'meter', to: 'centimeters', factor: 100, n: randInt(2, 12) },
+          { from: 'kilograms', singular: 'kilogram', to: 'grams', factor: 1000, n: randInt(2, 8) },
+          { from: 'gallons', singular: 'gallon', to: 'quarts', factor: 4, n: randInt(3, 11) }
+        ];
+        const c = convs[randInt(0, convs.length - 1)];
+        const ans = c.n * c.factor;
+        return {
+          prompt: `Convert: ${c.n} ${c.from} = _____ ${c.to}`,
+          answer: `${ans.toLocaleString()} ${c.to}`,
+          choices: buildUniqueChoices(`${ans.toLocaleString()} ${c.to}`, [
+            `${(c.n * (c.factor / 2)).toLocaleString()} ${c.to}`,
+            `${(ans + c.factor).toLocaleString()} ${c.to}`,
+            `${(c.n + c.factor).toLocaleString()} ${c.to}`
+          ], g => `${(ans + g * c.factor).toLocaleString()} ${c.to}`),
+          hints: [
+            `Remember the conversion rule: 1 ${c.singular} = ${c.factor} ${c.to}.`,
+            `Going from a larger unit (${c.from}) to a smaller unit (${c.to}) means we MULTIPLY.`,
+            `Multiply ${c.n} × ${c.factor}!`
+          ],
+          explanation: `Since 1 ${c.singular} = ${c.factor} ${c.to}, multiply ${c.n} × ${c.factor} = ${ans.toLocaleString()} ${c.to}.`
+        };
+      }
+    }
+
+    // --- POI 5: COORDINATE CLIFFS (NY-5.OA.A.1, 5.G.A.1, 5.G.A.2) ---
+    function genCoordinateQuestion(level) {
+      if (level === 'warmup') {
+        if (Math.random() < 0.5) {
+          const x = randInt(1, 9);
+          let y = randInt(1, 9);
+          if (y === x) y = (x % 9) + 1;
+          return {
+            prompt: `Where is the Gold Loot Beacon located on the Coordinate Grid?`,
+            visual: renderCoordGridSVG({ x, y }, false),
+            answer: `(${x}, ${y})`,
+            choices: buildUniqueChoices(`(${x}, ${y})`, [
+              `(${y}, ${x})`,
+              `(${Math.min(10, x + 1)}, ${y})`,
+              `(${x}, ${Math.max(0, y - 1)})`,
+              `(${Math.max(0, x - 1)}, ${y})`
+            ], g => `(${(x + g) % 10}, ${(y + g) % 10})`),
+            hints: [
+              `Always walk across the X-axis (right) FIRST, then climb the Y-axis (up) SECOND!`,
+              `Follow straight down from the gold dot to read the X value.`,
+              `Follow straight left from the gold dot to read the Y value, then write (X, Y).`
+            ],
+            explanation: `Starting from (0, 0), move ${x} units right along the X-axis and ${y} units up along the Y-axis to reach the beacon at (${x}, ${y}).`
+          };
+        } else {
+          const a = randInt(2, 6), b = randInt(3, 8), c = randInt(2, 7);
+          const ans = a * (b + c);
+          return {
+            prompt: `Evaluate the expression: ${a} × (${b} + ${c})`,
+            answer: String(ans),
+            choices: buildUniqueChoices(String(ans), [
+              String(a * b + c),
+              String(ans + a),
+              String(a + b + c)
+            ]),
+            hints: [
+              `Parentheses ALWAYS go first!`,
+              `Step 1: Add inside the parentheses: ${b} + ${c}.`,
+              `Step 2: Multiply that sum by ${a}!`
+            ],
+            explanation: `Solve inside the parentheses first: ${b} + ${c} = ${b + c}. Then multiply: ${a} × ${b + c} = ${ans}.`
+          };
+        }
+      }
+
+      if (level === 'boss') {
+        const sx = randInt(1, 4), sy = randInt(1, 4);
+        const east = randInt(2, 5);
+        let north = randInt(2, 5);
+        if (sx + east === sy + north) north = north === 5 ? 4 : north + 1;
+        const fx = sx + east, fy = sy + north;
+        return {
+          prompt: `BOSS CHALLENGE: Your squad lands at (${sx}, ${sy}). You run ${east} units East (right) and ${north} units North (up) to reach the Safe Zone. What are the Safe Zone coordinates?`,
+          visual: renderCoordGridSVG({ x: sx, y: sy }, false),
+          answer: `(${fx}, ${fy})`,
+          choices: buildUniqueChoices(`(${fx}, ${fy})`, [
+            `(${fy}, ${fx})`,
+            `(${sx + north}, ${sy + east})`,
+            `(${fx}, ${sy})`,
+            `(${sx}, ${fy})`
+          ], g => `(${(fx + g) % 10}, ${fy})`),
+          hints: [
+            `East (right) adds to the X-coordinate: ${sx} + ${east}.`,
+            `North (up) adds to the Y-coordinate: ${sy} + ${north}.`,
+            `Write your final answer as (X, Y)!`
+          ],
+          explanation: `Moving ${east} units East changes X from ${sx} to ${sx} + ${east} = ${fx}. Moving ${north} units North changes Y from ${sy} to ${sy} + ${north} = ${fy}. Final coordinates: (${fx}, ${fy}).`
+        };
+      }
+
+      if (Math.random() < 0.5) {
+        const x = randInt(1, 9), y = randInt(1, 9);
+        return {
+          type: 'coord_click',
+          target: { x, y },
+          prompt: `Tap or click the Coordinate Grid at (${x}, ${y}) to deploy the Supply Drop!`,
+          visual: renderCoordGridSVG(null, true),
+          answer: `(${x}, ${y})`,
+          hints: [
+            `Remember: (X, Y) means go RIGHT ${x} units along the bottom X-axis first.`,
+            `From ${x} on the bottom, go UP ${y} units.`,
+            `Tap the grid intersection right at (${x}, ${y})!`
+          ],
+          explanation: `The ordered pair (${x}, ${y}) means ${x} units right along the X-axis and ${y} units up along the Y-axis.`
+        };
+      } else {
+        const d = randInt(2, 5);
+        const q = randInt(3, 8);
+        const inside = d * q;
+        const sub = randInt(4, 12);
+        const first = inside + sub;
+        const add = randInt(3, 9);
+        const ans = q + add;
+        return {
+          prompt: `Evaluate the expression: (${first} - ${sub}) ÷ ${d} + ${add}`,
+          answer: String(ans),
+          choices: buildUniqueChoices(String(ans), [
+            String(ans + 2),
+            String(Math.max(1, ans - 2)),
+            String(first - sub + add)
+          ]),
+          hints: [
+            `Step 1 (Parentheses): Subtract ${first} - ${sub} first.`,
+            `Step 2 (Division before Addition): Divide that result by ${d}.`,
+            `Step 3 (Addition): Finally, add ${add}!`
+          ],
+          explanation: `Parentheses first: ${first} − ${sub} = ${inside}. Next divide: ${inside} ÷ ${d} = ${q}. Finally add: ${q} + ${add} = ${ans}.`
+        };
+      }
+    }
+
+    function generateMatchQuestions(poiId, isBoss) {
+      const genMap = {
+        decimals: genDecimalQuestion,
+        fractions: genFractionQuestion,
+        multidigit: genMultiDigitQuestion,
+        volume: genVolumeQuestion,
+        coordinates: genCoordinateQuestion
+      };
+      const gen = genMap[poiId] || genDecimalQuestion;
+      const list = [];
+      if (isBoss) {
+        for (let i = 0; i < 5; i++) {
+          list.push({ ...gen('boss'), phase: 'boss' });
+        }
+      } else {
+        list.push({ ...gen('warmup'), phase: 'warmup' });
+        list.push({ ...gen('warmup'), phase: 'warmup' });
+        list.push({ ...gen('standard'), phase: 'standard' });
+        list.push({ ...gen('standard'), phase: 'standard' });
+        list.push({ ...gen('standard'), phase: 'standard' });
+      }
+      return list;
+    }
+
+    /* =====================================================================
+       6. MATCH CONTROLLER & STORM RUSH TIMER
+       ===================================================================== */
+    let currentMatch = null;
+    let stormInterval = null;
+
+    function startMatch(poiId, isBoss = false) {
+      SFX.click();
+      const poi = POIS.find(p => p.id === poiId);
+      if (!poi) return;
+
+      currentMatch = {
+        poiId,
+        poi,
+        isBoss,
+        questions: generateMatchQuestions(poiId, isBoss),
+        index: 0,
+        bossHp: 500,
+        maxBossHp: 500,
+        xpEarned: 0,
+        goldEarned: 0,
+        firstTryCorrect: 0,
+        usedHintOnCurrent: false,
+        answeredCurrent: false
+      };
+
+      switchScreen('match');
+      document.getElementById('matchPoiTitle').textContent = isBoss
+        ? `${poi.name} — MYTHIC BOSS`
+        : poi.name;
+
+      document.getElementById('matchStandardBar').style.display = isBoss ? 'none' : 'block';
+      document.getElementById('matchBossBar').style.display = isBoss ? 'block' : 'none';
+      if (isBoss) {
+        document.getElementById('bossNameText').textContent = poi.bossName;
+        updateBossBar();
+      }
+
+      clearScratchpad();
+      renderCurrentQuestion();
+    }
+
+    function updateBossBar() {
+      const pct = Math.max(0, (currentMatch.bossHp / currentMatch.maxBossHp) * 100);
+      document.getElementById('bossHpFill').style.width = `${pct}%`;
+      document.getElementById('bossHpText').textContent = `${currentMatch.bossHp} / ${currentMatch.maxBossHp} HP`;
+    }
+
+    function stopStormTimer() {
+      if (stormInterval) {
+        clearInterval(stormInterval);
+        stormInterval = null;
+      }
+    }
+
+    function startStormTimer() {
+      stopStormTimer();
+      const wrap = document.getElementById('stormTimerWrap');
+      if (!state.settings.stormRush) {
+        wrap.classList.remove('visible');
+        return;
+      }
+      wrap.classList.add('visible');
+      let remaining = 45;
+      const total = 45;
+      document.getElementById('stormTimerText').textContent = `${remaining}s`;
+      document.getElementById('stormBarFill').style.width = '100%';
+
+      stormInterval = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          stopStormTimer();
+          document.getElementById('stormTimerText').textContent = 'Storm Closed — Take your time!';
+          document.getElementById('stormBarFill').style.width = '0%';
+          return;
+        }
+        document.getElementById('stormTimerText').textContent = `${remaining}s`;
+        document.getElementById('stormBarFill').style.width = `${(remaining / total) * 100}%`;
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const q = currentMatch.questions[currentMatch.index];
+      currentMatch.usedHintOnCurrent = false;
+      currentMatch.answeredCurrent = false;
+
+      const total = currentMatch.questions.length;
+      const rem = total - currentMatch.index;
+      document.getElementById('opponentsText').textContent = `Opponents Remaining: ${rem}`;
+      document.getElementById('questionCounter').textContent = `${currentMatch.index + 1} / ${total}`;
+      document.getElementById('matchProgressFill').style.width = `${(currentMatch.index / total) * 100}%`;
+
+      const badge = document.getElementById('matchPhaseBadge');
+      if (q.phase === 'boss') {
+        badge.className = 'badge-pill badge-boss';
+        badge.textContent = 'Mythic Boss';
+      } else if (q.phase === 'warmup') {
+        badge.className = 'badge-pill badge-warmup';
+        badge.textContent = 'Warm-Up Drop';
+      } else {
+        badge.className = 'badge-pill badge-loot';
+        badge.textContent = 'Loot Zone';
+      }
+
+      document.getElementById('questionText').textContent = q.prompt;
+      document.getElementById('visualStage').innerHTML = q.visual || '';
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      feedbackBox.className = 'feedback-box';
+      document.getElementById('nextQuestionBtn').style.display = 'none';
+      document.getElementById('shieldHintBtn').style.display = 'inline-flex';
+
+      const choicesGrid = document.getElementById('choicesGrid');
+      const coordNote = document.getElementById('coordInstruction');
+      choicesGrid.innerHTML = '';
+
+      if (q.type === 'coord_click') {
+        coordNote.style.display = 'block';
+        coordNote.textContent = 'Click or tap directly on the grid intersection above!';
+        attachCoordClickHandler(q);
+      } else {
+        coordNote.style.display = 'none';
+        q.choices.forEach((choice, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.innerHTML = `<span class="choice-key">${idx + 1}</span><span>${choice}</span>`;
+          btn.addEventListener('click', () => handleChoiceAnswer(choice, btn));
+          choicesGrid.appendChild(btn);
+        });
+      }
+
+      startStormTimer();
+    }
+
+    function attachCoordClickHandler(q) {
+      const svg = document.getElementById('coordSvg');
+      if (!svg) return;
+      const pad = Number(svg.dataset.pad);
+      const step = Number(svg.dataset.step);
+      const maxVal = Number(svg.dataset.max);
+
+      svg.addEventListener('click', (evt) => {
+        if (currentMatch.answeredCurrent) return;
+        const rect = svg.getBoundingClientRect();
+        const scaleX = svg.viewBox.baseVal.width / rect.width;
+        const scaleY = svg.viewBox.baseVal.height / rect.height;
+        const svgX = (evt.clientX - rect.left) * scaleX;
+        const svgY = (evt.clientY - rect.top) * scaleY;
+
+        const gx = Math.max(0, Math.min(maxVal, Math.round((svgX - pad) / step)));
+        const gy = Math.max(0, Math.min(maxVal, maxVal - Math.round((svgY - pad) / step)));
+
+        const cx = pad + gx * step;
+        const cy = pad + (maxVal - gy) * step;
+        const isRight = gx === q.target.x && gy === q.target.y;
+
+        const layer = document.getElementById('coordMarkerLayer');
+        layer.innerHTML = `
+          <circle cx="${cx}" cy="${cy}" r="11" fill="${isRight ? 'rgba(34,197,94,0.35)' : 'rgba(251,113,133,0.35)'}"/>
+          <circle cx="${cx}" cy="${cy}" r="6" fill="${isRight ? '#22c55e' : '#fb7185'}" stroke="#fff" stroke-width="2"/>
+          <text x="${cx}" y="${cy - 12}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">(${gx},${gy})</text>
+        `;
+
+        if (isRight) {
+          handleCorrectAnswer();
+        } else {
+          handleWrongAnswer(`You tapped (${gx}, ${gy}). Pop a Shield Potion Hint and try again!`);
+        }
+      });
+    }
+
+    function handleChoiceAnswer(selected, btnEl) {
+      if (currentMatch.answeredCurrent) return;
+      const q = currentMatch.questions[currentMatch.index];
+      if (String(selected) === String(q.answer)) {
+        btnEl.classList.add('correct');
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+        handleCorrectAnswer();
+      } else {
+        btnEl.classList.add('wrong');
+        btnEl.disabled = true;
+        handleWrongAnswer('No XP lost! Pop a Shield Potion Hint to break it down and try again.');
+      }
+    }
+
+    function handleCorrectAnswer() {
+      stopStormTimer();
+      currentMatch.answeredCurrent = true;
+      const poiStat = state.pois[currentMatch.poiId];
+      poiStat.attempted++;
+
+      let comboMult = 1;
+      if (!currentMatch.usedHintOnCurrent) {
+        poiStat.correct++;
+        currentMatch.firstTryCorrect++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        if (state.streak >= 5) comboMult = 2;
+        else if (state.streak >= 3) comboMult = 1.5;
+      }
+
+      const xpGain = Math.round((currentMatch.usedHintOnCurrent ? 15 : 25) * comboMult);
+      const goldGain = Math.round((currentMatch.usedHintOnCurrent ? 10 : 20) * comboMult);
+
+      currentMatch.xpEarned += xpGain;
+      currentMatch.goldEarned += goldGain;
+      state.xp += xpGain;
+      state.gold += goldGain;
+
+      if (currentMatch.isBoss) {
+        currentMatch.bossHp = Math.max(0, currentMatch.bossHp - 100);
+        updateBossBar();
+        SFX.bossHit();
+      } else {
+        SFX.correct();
+      }
+
+      saveState();
+      updateHUD();
+
+      const q = currentMatch.questions[currentMatch.index];
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box visible success';
+      const comboTag = comboMult > 1 ? ` • ${comboMult}x COMBO!` : '';
+      document.getElementById('feedbackHeader').textContent = currentMatch.isBoss
+        ? `DIRECT HIT! -100 BOSS HP (+${xpGain} XP, +${goldGain} Gold${comboTag})`
+        : `ELIMINATION! +${xpGain} XP & +${goldGain} Gold Bars${comboTag}`;
+      const streakLine = state.streak >= 3
+        ? `🔥 ${state.streak} Streak Combo (${comboMult}x Reward Multiplier Active)!`
+        : 'Awesome focus! Check out the breakdown below:';
+      document.getElementById('feedbackBody').innerHTML = `
+        <div>${streakLine}</div>
+        <div class="explanation-box">
+          <strong>Why It Works (Math Breakdown)</strong>
+          <span>${q.explanation || `The correct answer is ${q.answer}.`}</span>
+        </div>
+      `;
+
+      document.getElementById('shieldHintBtn').style.display = 'none';
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = currentMatch.index === currentMatch.questions.length - 1
+        ? 'Claim Victory Royale →'
+        : 'Next Opponent →';
+    }
+
+    function handleWrongAnswer(msg) {
+      SFX.wrong();
+      state.streak = 0;
+      currentMatch.usedHintOnCurrent = true;
+      saveState();
+      updateHUD();
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box visible shield';
+      document.getElementById('feedbackHeader').textContent = 'Shields Holding! Try Again';
+      document.getElementById('feedbackBody').textContent = msg;
+    }
+
+    function showShieldHint() {
+      if (!currentMatch || currentMatch.answeredCurrent) return;
+      currentMatch.usedHintOnCurrent = true;
+      const q = currentMatch.questions[currentMatch.index];
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box visible shield';
+      document.getElementById('feedbackHeader').textContent = 'Shield Potion Activated — Step-by-Step Guide';
+      document.getElementById('feedbackBody').innerHTML = `
+        <ol class="hint-steps">
+          ${q.hints.map(h => `<li>${h}</li>`).join('')}
+        </ol>
+      `;
+    }
+
+    function advanceMatch() {
+      SFX.click();
+      currentMatch.index++;
+      if (currentMatch.index >= currentMatch.questions.length) {
+        finishMatch();
+      } else {
+        clearScratchpad();
+        renderCurrentQuestion();
+      }
+    }
+
+    function finishMatch() {
+      stopStormTimer();
+      const poiStat = state.pois[currentMatch.poiId];
+      poiStat.matchesCleared++;
+      state.totalMatches++;
+
+      const acc = Math.round((currentMatch.firstTryCorrect / currentMatch.questions.length) * 100);
+      if (acc === 100) {
+        state.perfectMatches = (state.perfectMatches || 0) + 1;
+      }
+
+      let llamaBonus = false;
+      let earnedCrate = false;
+      if (currentMatch.isBoss) {
+        poiStat.bossDefeated++;
+        state.gold += 100;
+        state.xp += 75;
+        currentMatch.goldEarned += 100;
+        currentMatch.xpEarned += 75;
+        state.crates = (state.crates || 0) + 1;
+        llamaBonus = true;
+        earnedCrate = true;
+      } else if (state.totalMatches % 2 === 0) {
+        state.crates = (state.crates || 0) + 1;
+        earnedCrate = true;
+      }
+
+      saveState();
+      updateHUD();
+      SFX.victory();
+      launchConfetti();
+
+      document.getElementById('victoryTitle').textContent = currentMatch.isBoss
+        ? 'MYTHIC BOSS DEFEATED!'
+        : 'VICTORY ROYALE!';
+      document.getElementById('victorySubtitle').textContent = `${currentMatch.poi.name} Cleared! (${poiStat.matchesCleared} total matches)`;
+      document.getElementById('summaryXp').textContent = `+${currentMatch.xpEarned}`;
+      document.getElementById('summaryGold').textContent = `+${currentMatch.goldEarned}`;
+      document.getElementById('summaryAcc').textContent = `${acc}%`;
+      document.getElementById('llamaBonusBanner').style.display = llamaBonus ? 'block' : 'none';
+      document.getElementById('crateEarnedBanner').style.display = earnedCrate ? 'block' : 'none';
+
+      document.getElementById('victoryModal').classList.add('open');
+    }
+
+    /* =====================================================================
+       7. BLUEPRINT SCRATCHPAD (Mouse & Touch Drawing)
+       ===================================================================== */
+    const padCanvas = document.getElementById('blueprintCanvas');
+    const padCtx = padCanvas.getContext('2d');
+    let padDrawing = false;
+    let padColor = '#ffffff';
+    let padErasing = false;
+
+    function resizeScratchpad() {
+      const wrap = document.getElementById('canvasWrap');
+      if (!wrap || wrap.clientWidth === 0) return;
+      const rect = wrap.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      padCanvas.width = rect.width * dpr;
+      padCanvas.height = rect.height * dpr;
+      padCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      padCtx.lineCap = 'round';
+      padCtx.lineJoin = 'round';
+    }
+
+    function clearScratchpad() {
+      padCtx.clearRect(0, 0, padCanvas.width, padCanvas.height);
+    }
+
+    function getCanvasPos(evt) {
+      const rect = padCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function startDraw(evt) {
+      evt.preventDefault();
+      padDrawing = true;
+      const pos = getCanvasPos(evt);
+      padCtx.beginPath();
+      padCtx.moveTo(pos.x, pos.y);
+    }
+
+    function moveDraw(evt) {
+      if (!padDrawing) return;
+      evt.preventDefault();
+      const pos = getCanvasPos(evt);
+      padCtx.globalCompositeOperation = padErasing ? 'destination-out' : 'source-over';
+      padCtx.strokeStyle = padColor;
+      padCtx.lineWidth = padErasing ? 18 : 3.5;
+      padCtx.lineTo(pos.x, pos.y);
+      padCtx.stroke();
+    }
+
+    function endDraw() {
+      padDrawing = false;
+      padCtx.closePath();
+    }
+
+    padCanvas.addEventListener('mousedown', startDraw);
+    padCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    padCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    padCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    padCanvas.addEventListener('touchend', endDraw);
+
+    /* =====================================================================
+       8. RENDERING: HUD, ISLAND CARDS, FIELD GUIDES, BATTLE PASS, LOCKER
+       ===================================================================== */
+    function updateHUD() {
+      const tier = getCurrentTier();
+      const nextBp = BATTLE_PASS.find(b => b.tier === tier + 1);
+      const currBp = BATTLE_PASS.find(b => b.tier === tier);
+      let pct = 100;
+      if (nextBp && currBp) {
+        pct = Math.min(100, Math.round(((state.xp - currBp.xpReq) / (nextBp.xpReq - currBp.xpReq)) * 100));
+      }
+
+      document.getElementById('hudAvatar').innerHTML = renderSkinSVG(state.equipped.skin, 36);
+      document.getElementById('hudTier').textContent = `Tier ${tier} • ${state.xp} XP`;
+      const titleObj = CATALOG.titles.find(t => t.id === state.equipped.title) || CATALOG.titles[0];
+      const titleEl = document.getElementById('hudTitle');
+      if (titleEl) titleEl.textContent = titleObj.name;
+      document.getElementById('hudXpFill').style.width = `${pct}%`;
+      document.getElementById('hudGold').textContent = state.gold;
+      document.getElementById('hudStreak').textContent = state.streak;
+
+      const claimableQuests = QUESTS.filter(q => !state.claimedQuests.includes(q.id) && q.progressFn(state) >= q.target).length;
+      const totalAlerts = claimableQuests + (state.crates || 0);
+      const navBadge = document.getElementById('questsNavBadge');
+      if (navBadge) {
+        navBadge.textContent = totalAlerts;
+        navBadge.style.display = totalAlerts > 0 ? 'inline-flex' : 'none';
+      }
+
+      document.body.classList.toggle('reduced-motion', state.settings.reducedMotion);
+      document.body.classList.toggle('dyslexia-mode', state.settings.dyslexiaFont);
+
+      const sBtn = document.getElementById('toggleSound');
+      sBtn.classList.toggle('active', state.settings.sound);
+      sBtn.textContent = state.settings.sound ? 'SFX: ON' : 'SFX: OFF';
+
+      document.getElementById('toggleMotion').classList.toggle('active', state.settings.reducedMotion);
+      document.getElementById('toggleDyslexia').classList.toggle('active', state.settings.dyslexiaFont);
+
+      const stormSw = document.getElementById('stormRushSwitch');
+      stormSw.classList.toggle('on', state.settings.stormRush);
+      stormSw.setAttribute('aria-checked', String(state.settings.stormRush));
+    }
+
+    function renderPOIs() {
+      const grid = document.getElementById('poiGrid');
+      grid.innerHTML = POIS.map(poi => {
+        const st = state.pois[poi.id];
+        const mastery = st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+        const bossUnlocked = st.matchesCleared >= 3;
+        const needed = Math.max(0, 3 - st.matchesCleared);
+        return `
+          <article class="poi-card">
+            <div>
+              <div class="poi-head">
+                <span class="poi-tag">${poi.standard}</span>
+                <span style="font-size:0.78rem; font-weight:800; color:var(--gold);">
+                  ${st.matchesCleared} ${st.matchesCleared === 1 ? 'Win' : 'Wins'}
+                </span>
+              </div>
+              <h2>${poi.name}</h2>
+              <p class="poi-desc">${poi.desc}</p>
+            </div>
+
+            <div>
+              <div class="poi-progress-row">
+                <span>Mastery: ${mastery}%</span>
+                <span>${bossUnlocked ? 'Boss Unlocked!' : `${needed} more to Boss`}</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${mastery}%"></div>
+              </div>
+            </div>
+
+            <div class="poi-actions-wrap">
+              <div class="poi-actions">
+                <button class="btn-primary" onclick="startMatch('${poi.id}', false)">Drop In (5Q)</button>
+                <button class="btn-mythic" ${bossUnlocked ? '' : 'disabled'} onclick="startMatch('${poi.id}', true)">
+                  ${bossUnlocked ? 'Mythic Boss' : `Boss (${st.matchesCleared}/3)`}
+                </button>
+              </div>
+              <button class="btn-guide" onclick="openFieldGuide('${poi.id}', false)">Field Guide (Instructions)</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    let activeGuidePoiId = null;
+    function openFieldGuide(poiId, inMatch = false) {
+      SFX.click();
+      const poi = POIS.find(p => p.id === poiId);
+      const guide = MODULE_GUIDES[poiId];
+      if (!poi || !guide) return;
+      activeGuidePoiId = poiId;
+
+      document.getElementById('guideStandardTag').textContent = `${poi.standard} • ${poi.topic}`;
+      document.getElementById('guideTitle').textContent = `${poi.name} — Field Guide`;
+      document.getElementById('guideContent').innerHTML = `
+        <div class="guide-section">
+          <h3>Mission Intel</h3>
+          <p style="margin:0; font-size:0.95rem;">${guide.mission}</p>
+        </div>
+        ${guide.visualHtml ? `<div class="guide-visual-box">${guide.visualHtml}</div>` : ''}
+        <div class="guide-section">
+          <h3>Key Rules &amp; Strategies</h3>
+          <ul class="guide-list">
+            ${guide.rules.map(r => `<li>${r}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="guide-section">
+          <h3>Step-by-Step Worked Examples (${guide.examples.length})</h3>
+          ${guide.examples.map(ex => `
+            <div class="example-card">
+              <div class="example-head">
+                <strong style="font-size:0.94rem; color:var(--text-main);">${ex.title}</strong>
+                <span class="poi-tag">${ex.badge}</span>
+              </div>
+              <div class="example-problem">${ex.problem}</div>
+              <ol class="guide-list" style="margin:0;">
+                ${ex.steps.map(s => `<li>${s}</li>`).join('')}
+              </ol>
+              <div class="example-takeaway">✓ ${ex.takeaway}</div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="guide-trap">
+          <strong>Watch Out! Common Trap</strong>
+          <span>${guide.trap}</span>
+        </div>
+        <div class="guide-tip">${guide.tip}</div>
+      `;
+
+      const dropBtn = document.getElementById('guideDropInBtn');
+      dropBtn.style.display = inMatch ? 'none' : 'inline-flex';
+      dropBtn.textContent = `Drop Into ${poi.name}`;
+      document.getElementById('guideModal').classList.add('open');
+    }
+
+    function renderBattlePass() {
+      const tier = getCurrentTier();
+      document.getElementById('bpSummaryPill').textContent = `Tier ${tier} / 10 • ${state.xp} XP`;
+      const grid = document.getElementById('bpGrid');
+
+      grid.innerHTML = BATTLE_PASS.map(bp => {
+        const unlocked = state.xp >= bp.xpReq;
+        const claimed = state.claimedTiers.includes(bp.tier);
+        let btnHtml = `<span style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">Needs ${bp.xpReq} XP</span>`;
+        if (claimed) {
+          btnHtml = `<span style="font-size:0.82rem; color:var(--victory); font-weight:900;">CLAIMED ✓</span>`;
+        } else if (unlocked) {
+          btnHtml = `<button class="btn-primary" style="padding:8px 14px; font-size:0.8rem;" onclick="claimTier(${bp.tier})">Claim Reward</button>`;
+        }
+
+        const rewardDesc = bp.rewardType === 'gold'
+          ? `+${bp.amount} Gold Bars`
+          : `Unlocks ${bp.label}`;
+
+        return `
+          <div class="tier-card ${unlocked ? 'unlocked' : ''} ${claimed ? 'claimed' : ''}">
+            <span class="tier-num">Tier ${bp.tier}</span>
+            <strong style="font-size:0.98rem;">${bp.label}</strong>
+            <span style="font-size:0.82rem; color:var(--cyan);">${rewardDesc}</span>
+            ${btnHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimTier(tierNum) {
+      const bp = BATTLE_PASS.find(b => b.tier === tierNum);
+      if (!bp || state.xp < bp.xpReq || state.claimedTiers.includes(tierNum)) return;
+
+      state.claimedTiers.push(tierNum);
+      if (bp.rewardType === 'gold') {
+        state.gold += bp.amount;
+        showToast(`Claimed +${bp.amount} Gold Bars!`);
+      } else if (bp.rewardType === 'item') {
+        if (!state.ownedItems.includes(bp.itemId)) {
+          state.ownedItems.push(bp.itemId);
+        }
+        showToast(`Unlocked ${bp.label} in your Locker!`);
+      }
+      SFX.victory();
+      saveState();
+      updateHUD();
+      renderBattlePass();
+    }
+
+    function renderLocker() {
+      const bannerObj = CATALOG.banners.find(b => b.id === state.equipped.banner) || CATALOG.banners[0];
+      const skinObj = CATALOG.skins.find(s => s.id === state.equipped.skin) || CATALOG.skins[0];
+      const pickObj = CATALOG.pickaxes.find(p => p.id === state.equipped.pickaxe) || CATALOG.pickaxes[0];
+
+      const stage = document.getElementById('lockerShowcase');
+      stage.style.background = bannerObj.bg;
+      stage.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:center;">
+          ${renderSkinSVG(skinObj.id, 110)}
+          <div style="margin-left:-18px; margin-top:24px;">${renderPickaxeSVG(pickObj.id, 62)}</div>
+        </div>
+      `;
+      document.getElementById('equippedSkinName').textContent = skinObj.name;
+      document.getElementById('equippedGearText').textContent = `${pickObj.name} • ${bannerObj.name}`;
+
+      renderShopCategory('skins', 'skinsGrid', item => renderSkinSVG(item.id, 62));
+      renderShopCategory('pickaxes', 'pickaxesGrid', item => renderPickaxeSVG(item.id, 56));
+      renderShopCategory('banners', 'bannersGrid', item =>
+        `<div style="width:54px;height:54px;border-radius:12px;background:${item.bg};border:2px solid #fff;"></div>`
+      );
+      renderTitlesGrid();
+    }
+
+    function renderTitlesGrid() {
+      const grid = document.getElementById('titlesGrid');
+      if (!grid) return;
+      grid.innerHTML = CATALOG.titles.map(t => {
+        const unlocked = state.unlockedTitles.includes(t.id);
+        const equipped = state.equipped.title === t.id;
+        let actionBtn = `<span style="font-size:0.75rem; color:var(--text-muted);">${t.unlockHint}</span>`;
+        if (equipped) {
+          actionBtn = `<span style="font-size:0.8rem;font-weight:900;color:var(--cyan);">EQUIPPED</span>`;
+        } else if (unlocked) {
+          actionBtn = `<button class="btn-cyan" style="padding:7px 14px;font-size:0.78rem;" onclick="equipItem('title','${t.id}')">Equip Title</button>`;
+        }
+        return `
+          <div class="item-card ${equipped ? 'equipped' : ''}">
+            <span class="badge-pill ${unlocked ? 'badge-loot' : 'badge-warmup'}">${unlocked ? 'Unlocked' : 'Locked'}</span>
+            <strong style="font-size:0.92rem;">${t.name}</strong>
+            ${actionBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQuestsScreen() {
+      const crates = state.crates || 0;
+      document.getElementById('crateCountPill').textContent = `${crates} ${crates === 1 ? 'Crate' : 'Crates'} Ready`;
+      const openBtn = document.getElementById('openCrateBtn');
+      openBtn.disabled = crates <= 0;
+      openBtn.style.opacity = crates > 0 ? '1' : '0.45';
+
+      const list = document.getElementById('questsList');
+      list.innerHTML = QUESTS.map(q => {
+        const prog = Math.min(q.target, q.progressFn(state));
+        const pct = Math.round((prog / q.target) * 100);
+        const claimed = state.claimedQuests.includes(q.id);
+        const ready = !claimed && prog >= q.target;
+
+        const titleObj = q.rewardTitle ? CATALOG.titles.find(t => t.id === q.rewardTitle) : null;
+        const rewardBits = [`+${q.rewardGold} Gold`, `+${q.rewardXp} XP`];
+        if (q.rewardCrate) rewardBits.push(`+${q.rewardCrate} Llama Crate`);
+        if (titleObj) rewardBits.push(`Title: "${titleObj.name}"`);
+
+        let rightBtn = `<span style="font-size:0.82rem; font-weight:800; color:var(--text-muted);">${prog} / ${q.target}</span>`;
+        if (claimed) {
+          rightBtn = `<span style="font-size:0.84rem; font-weight:900; color:var(--victory);">CLAIMED ✓</span>`;
+        } else if (ready) {
+          rightBtn = `<button class="btn-primary" style="padding:9px 16px; font-size:0.82rem;" onclick="claimQuest('${q.id}')">Claim Bounty!</button>`;
+        }
+
+        return `
+          <div class="quest-card ${ready ? 'ready' : ''} ${claimed ? 'claimed' : ''}">
+            <div class="quest-info">
+              <h4>${q.title}</h4>
+              <p>${q.desc}</p>
+              <div class="quest-rewards-pill">${rewardBits.map(b => `<span>★ ${b}</span>`).join('')}</div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+            <div>${rightBtn}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimQuest(questId) {
+      const q = QUESTS.find(x => x.id === questId);
+      if (!q || state.claimedQuests.includes(questId) || q.progressFn(state) < q.target) return;
+
+      state.claimedQuests.push(questId);
+      state.gold += q.rewardGold;
+      state.xp += q.rewardXp;
+      if (q.rewardCrate) state.crates = (state.crates || 0) + q.rewardCrate;
+      if (q.rewardTitle && !state.unlockedTitles.includes(q.rewardTitle)) {
+        state.unlockedTitles.push(q.rewardTitle);
+      }
+
+      SFX.victory();
+      launchConfetti();
+      saveState();
+      updateHUD();
+      renderQuestsScreen();
+      showToast(`Bounty Claimed! +${q.rewardGold} Gold & +${q.rewardXp} XP!`);
+    }
+
+    function openSupplyCrate() {
+      if ((state.crates || 0) <= 0) return;
+      state.crates--;
+
+      const bonusGold = randInt(4, 12) * 10;
+      const bonusXp = randInt(3, 8) * 10;
+      state.gold += bonusGold;
+      state.xp += bonusXp;
+
+      const lockedTitles = CATALOG.titles.filter(t => !state.unlockedTitles.includes(t.id));
+      let extraText = '';
+      if (lockedTitles.length > 0 && Math.random() < 0.45) {
+        const picked = lockedTitles[randInt(0, lockedTitles.length - 1)];
+        state.unlockedTitles.push(picked.id);
+        extraText = ` + Rare Title Unlocked: "${picked.name}"!`;
+      } else {
+        const jackpot = 30;
+        state.gold += jackpot;
+        extraText = ` + ${jackpot} Jackpot Bonus Gold!`;
+      }
+
+      SFX.victory();
+      launchConfetti();
+      saveState();
+      updateHUD();
+      renderQuestsScreen();
+
+      const resEl = document.getElementById('crateLootResult');
+      resEl.textContent = `LLAMA SMASHED! +${bonusGold} Gold, +${bonusXp} XP${extraText}`;
+      resEl.classList.add('show');
+    }
+
+    function renderShopCategory(category, gridId, previewFn) {
+      const equipKey = category === 'skins' ? 'skin' : category === 'pickaxes' ? 'pickaxe' : 'banner';
+      const grid = document.getElementById(gridId);
+      grid.innerHTML = CATALOG[category].map(item => {
+        const owned = state.ownedItems.includes(item.id);
+        const equipped = state.equipped[equipKey] === item.id;
+        let actionBtn = '';
+        if (equipped) {
+          actionBtn = `<span style="font-size:0.8rem;font-weight:900;color:var(--cyan);">EQUIPPED</span>`;
+        } else if (owned) {
+          actionBtn = `<button class="btn-cyan" style="padding:7px 14px;font-size:0.78rem;" onclick="equipItem('${equipKey}','${item.id}')">Equip</button>`;
+        } else {
+          actionBtn = `<button class="btn-primary" style="padding:7px 14px;font-size:0.78rem;" onclick="buyItem('${equipKey}','${item.id}',${item.cost})">${item.cost} Gold</button>`;
+        }
+        return `
+          <div class="item-card ${equipped ? 'equipped' : ''}">
+            <div class="item-icon">${previewFn(item)}</div>
+            <strong style="font-size:0.9rem;">${item.name}</strong>
+            ${actionBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyItem(equipKey, itemId, cost) {
+      if (state.gold < cost) {
+        showToast(`Need ${cost - state.gold} more Gold Bars!`);
+        return;
+      }
+      state.gold -= cost;
+      state.ownedItems.push(itemId);
+      state.equipped[equipKey] = itemId;
+      SFX.correct();
+      saveState();
+      updateHUD();
+      renderLocker();
+      showToast('Item unlocked & equipped!');
+    }
+
+    function equipItem(equipKey, itemId) {
+      state.equipped[equipKey] = itemId;
+      SFX.click();
+      saveState();
+      updateHUD();
+      renderLocker();
+    }
+
+    function renderCoachStats() {
+      let totalCorrect = 0, totalAttempted = 0;
+      const tbody = document.getElementById('coachTableBody');
+      tbody.innerHTML = POIS.map(poi => {
+        const st = state.pois[poi.id];
+        totalCorrect += st.correct;
+        totalAttempted += st.attempted;
+        const acc = st.attempted > 0 ? `${Math.round((st.correct / st.attempted) * 100)}%` : '—';
+        return `
+          <tr>
+            <td><strong>${poi.standard}</strong></td>
+            <td>${poi.topic}</td>
+            <td>${st.matchesCleared} (${st.bossDefeated} Boss)</td>
+            <td style="color:var(--cyan);font-weight:800;">${acc}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const overallAcc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+      document.getElementById('coachOverallAcc').textContent = `${overallAcc}%`;
+      document.getElementById('coachMatches').textContent = state.totalMatches;
+      document.getElementById('coachBestStreak').textContent = state.bestStreak;
+    }
+
+    /* =====================================================================
+       9. AUTOMATED SITE DIAGNOSTICS & MATH VALIDATOR
+       ===================================================================== */
+    function runFullSiteValidation() {
+      const results = [];
+      const genMap = {
+        decimals: genDecimalQuestion,
+        fractions: genFractionQuestion,
+        multidigit: genMultiDigitQuestion,
+        volume: genVolumeQuestion,
+        coordinates: genCoordinateQuestion
+      };
+
+      // 1. Stress-test 1,050 generated questions (70 warmup, 70 standard, 70 boss per POI)
+      let totalQuestions = 0;
+      let questionErrors = [];
+      POIS.forEach(poi => {
+        const gen = genMap[poi.id];
+        ['warmup', 'standard', 'boss'].forEach(lvl => {
+          for (let i = 0; i < 70; i++) {
+            totalQuestions++;
+            const q = gen(lvl);
+            if (!q || !q.prompt || !q.answer) {
+              questionErrors.push(`${poi.id}/${lvl}: missing prompt or answer`);
+              continue;
+            }
+            if (q.prompt.includes('NaN') || q.prompt.includes('undefined') || q.prompt.includes('1 fee ')) {
+              questionErrors.push(`${poi.id}/${lvl}: malformed prompt "${q.prompt}"`);
+            }
+            if (!Array.isArray(q.hints) || q.hints.length < 2) {
+              questionErrors.push(`${poi.id}/${lvl}: missing hints`);
+            }
+            if (!q.explanation || q.explanation.includes('NaN') || q.explanation.includes('undefined')) {
+              questionErrors.push(`${poi.id}/${lvl}: missing/bad explanation`);
+            }
+            if (q.type === 'coord_click') {
+              if (!q.target || q.target.x < 0 || q.target.x > 10 || q.target.y < 0 || q.target.y > 10) {
+                questionErrors.push(`${poi.id}/${lvl}: coord_click out of bounds`);
+              }
+            } else {
+              if (!Array.isArray(q.choices) || q.choices.length !== 4) {
+                questionErrors.push(`${poi.id}/${lvl}: choices length !== 4`);
+              } else {
+                const unique = new Set(q.choices.map(String));
+                if (unique.size !== 4) questionErrors.push(`${poi.id}/${lvl}: duplicate choices`);
+                if (!q.choices.map(String).includes(String(q.answer))) {
+                  questionErrors.push(`${poi.id}/${lvl}: answer missing from choices`);
+                }
+                if (q.choices.some(c => String(c).includes('(1)') || String(c).includes('NaN'))) {
+                  questionErrors.push(`${poi.id}/${lvl}: bad fallback choice`);
+                }
+              }
+            }
+          }
+        });
+      });
+      results.push({
+        label: `Math Generator Stress Test (${totalQuestions} questions across all 5 POIs)`,
+        pass: questionErrors.length === 0,
+        detail: questionErrors.length === 0 ? `ALL ${totalQuestions} PASSED` : `${questionErrors.length} issues (${questionErrors[0]})`
+      });
+
+      // 2. Field Guides & Explanations Coverage
+      const missingGuides = POIS.filter(p => {
+        const g = MODULE_GUIDES[p.id];
+        return !g || !g.rules.length || !Array.isArray(g.examples) || g.examples.length < 3 || !g.trap;
+      });
+      results.push({
+        label: 'Module Field Guides (3 Worked Examples + Traps per POI)',
+        pass: missingGuides.length === 0,
+        detail: missingGuides.length === 0 ? '5 / 5 POIs (15 Examples Verified)' : `Missing: ${missingGuides.map(m => m.id).join(', ')}`
+      });
+
+      // 3. Battle Pass, Quests & Locker Catalog Integrity
+      const allItemIds = new Set([
+        ...CATALOG.skins.map(s => s.id),
+        ...CATALOG.pickaxes.map(p => p.id),
+        ...CATALOG.banners.map(b => b.id)
+      ]);
+      const allTitleIds = new Set(CATALOG.titles.map(t => t.id));
+      const badBpItems = BATTLE_PASS.filter(b => b.rewardType === 'item' && !allItemIds.has(b.itemId));
+      const badQuestTitles = QUESTS.filter(q => q.rewardTitle && !allTitleIds.has(q.rewardTitle));
+      results.push({
+        label: 'Battle Pass (10 Tiers), 6 Bounty Quests & Locker Links',
+        pass: BATTLE_PASS.length === 10 && QUESTS.length >= 6 && badBpItems.length === 0 && badQuestTitles.length === 0,
+        detail: (badBpItems.length === 0 && badQuestTitles.length === 0) ? 'All Rewards & Titles Valid' : 'Broken reward reference'
+      });
+
+      // 4. DOM, Scratchpad Canvas & LocalStorage Check
+      const requiredIds = ['screen-island', 'screen-match', 'screen-quests', 'screen-battlepass', 'screen-locker', 'blueprintCanvas', 'victoryModal', 'coachModal', 'guideModal'];
+      const missingDom = requiredIds.filter(id => !document.getElementById(id));
+      let storageOk = false;
+      try {
+        localStorage.setItem('__mr_test__', '1');
+        storageOk = localStorage.getItem('__mr_test__') === '1';
+        localStorage.removeItem('__mr_test__');
+      } catch (e) {
+        storageOk = true; // Sandboxed iframe fallback
+      }
+      results.push({
+        label: 'UI Screens, Modals, Blueprint Canvas & State',
+        pass: missingDom.length === 0 && !!padCtx && storageOk,
+        detail: missingDom.length === 0 && storageOk ? 'All Systems Nominal' : `DOM missing: ${missingDom.length}`
+      });
+
+      const container = document.getElementById('validationResults');
+      container.innerHTML = results.map(r => `
+        <div class="val-row">
+          <span>${r.label}</span>
+          <span class="${r.pass ? 'val-pass' : 'val-fail'}">${r.pass ? '✓ ' : '✗ '}${r.detail}</span>
+        </div>
+      `).join('');
+
+      if (results.every(r => r.pass)) {
+        SFX.correct();
+        showToast('All validation checks passed!');
+      }
+    }
+
+    /* =====================================================================
+       10. UI HELPERS, CONFETTI, NAVIGATION & EVENT WIRING
+       ===================================================================== */
+    function switchScreen(name) {
+      stopStormTimer();
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`screen-${name}`);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.screen === name);
+      });
+      if (name === 'island') renderPOIs();
+      if (name === 'quests') renderQuestsScreen();
+      if (name === 'battlepass') renderBattlePass();
+      if (name === 'locker') renderLocker();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function launchConfetti() {
+      if (state.settings.reducedMotion) return;
+      const layer = document.getElementById('confettiLayer');
+      layer.innerHTML = '';
+      const colors = ['#ffd43b', '#00e5ff', '#a855f7', '#22c55e', '#f472b6'];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.5}s`;
+        layer.appendChild(piece);
+      }
+      setTimeout(() => { layer.innerHTML = ''; }, 2800);
+    }
+
+    // Navigation clicks
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SFX.click();
+        switchScreen(btn.dataset.screen);
+      });
+    });
+
+    // Sensory toggles
+    document.getElementById('toggleSound').addEventListener('click', () => {
+      state.settings.sound = !state.settings.sound;
+      saveState(); updateHUD();
+      if (state.settings.sound) SFX.click();
+    });
+
+    document.getElementById('toggleMotion').addEventListener('click', () => {
+      state.settings.reducedMotion = !state.settings.reducedMotion;
+      saveState(); updateHUD();
+      showToast(state.settings.reducedMotion ? 'Calm Mode ON (Reduced Motion)' : 'Animations ON');
+    });
+
+    document.getElementById('toggleDyslexia').addEventListener('click', () => {
+      state.settings.dyslexiaFont = !state.settings.dyslexiaFont;
+      saveState(); updateHUD();
+      showToast(state.settings.dyslexiaFont ? 'Dyslexia-Friendly Font ON' : 'Standard Font ON');
+    });
+
+    document.getElementById('stormRushSwitch').addEventListener('click', () => {
+      state.settings.stormRush = !state.settings.stormRush;
+      SFX.click();
+      saveState(); updateHUD();
+      showToast(state.settings.stormRush ? 'Storm Rush Timer ON!' : 'Untimed Chill Mode ON');
+    });
+
+    // Match controls
+    document.getElementById('shieldHintBtn').addEventListener('click', () => {
+      SFX.shield();
+      showShieldHint();
+    });
+    document.getElementById('nextQuestionBtn').addEventListener('click', advanceMatch);
+    document.getElementById('exitMatchBtn').addEventListener('click', () => {
+      SFX.click();
+      switchScreen('island');
+    });
+
+    // Blueprint Pad toggle & tools
+    document.getElementById('togglePadBtn').addEventListener('click', () => {
+      SFX.click();
+      const pad = document.getElementById('scratchpadCard');
+      const arena = document.getElementById('arenaLayout');
+      const isOpen = pad.classList.toggle('visible');
+      arena.classList.toggle('with-pad', isOpen);
+      if (isOpen) {
+        requestAnimationFrame(resizeScratchpad);
+      }
+    });
+
+    document.querySelectorAll('.pad-tool-btn[data-color]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        padErasing = false;
+        padColor = btn.dataset.color;
+        document.querySelectorAll('.pad-tool-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.getElementById('padEraserBtn').addEventListener('click', (e) => {
+      padErasing = true;
+      document.querySelectorAll('.pad-tool-btn').forEach(b => b.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+    });
+
+    document.getElementById('padClearBtn').addEventListener('click', clearScratchpad);
+
+    // Mid-match Field Guide button & Guide Modal buttons
+    document.getElementById('matchGuideBtn').addEventListener('click', () => {
+      if (currentMatch) openFieldGuide(currentMatch.poiId, true);
+    });
+    document.getElementById('closeGuideBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+    });
+    document.getElementById('guideCloseBottomBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+    });
+    document.getElementById('guideDropInBtn').addEventListener('click', () => {
+      document.getElementById('guideModal').classList.remove('open');
+      if (activeGuidePoiId) startMatch(activeGuidePoiId, false);
+    });
+    document.getElementById('openCrateBtn').addEventListener('click', openSupplyCrate);
+    document.getElementById('runValidationBtn').addEventListener('click', runFullSiteValidation);
+
+    // Victory Modal buttons
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+      startMatch(currentMatch.poiId, currentMatch.isBoss);
+    });
+    document.getElementById('backToIslandBtn').addEventListener('click', () => {
+      document.getElementById('victoryModal').classList.remove('open');
+      switchScreen('island');
+    });
+
+    // Hold-to-open Coach / Parent Stats button (1.2s hold)
+    const coachBtn = document.getElementById('coachHoldBtn');
+    const holdFill = document.getElementById('coachHoldFill');
+    let holdTimer = null;
+
+    function beginHold(e) {
+      e.preventDefault();
+      holdFill.style.transition = 'width 1.2s linear';
+      holdFill.style.width = '100%';
+      holdTimer = setTimeout(() => {
+        renderCoachStats();
+        document.getElementById('coachModal').classList.add('open');
+        cancelHold();
+      }, 1200);
+    }
+
+    function cancelHold() {
+      clearTimeout(holdTimer);
+      holdFill.style.transition = 'width 0.15s ease';
+      holdFill.style.width = '0%';
+    }
+
+    coachBtn.addEventListener('mousedown', beginHold);
+    coachBtn.addEventListener('mouseup', cancelHold);
+    coachBtn.addEventListener('mouseleave', cancelHold);
+    coachBtn.addEventListener('touchstart', beginHold, { passive: false });
+    coachBtn.addEventListener('touchend', cancelHold);
+
+    document.getElementById('closeCoachBtn').addEventListener('click', () => {
+      document.getElementById('coachModal').classList.remove('open');
+      document.getElementById('resetConfirmWrap').style.display = 'none';
+    });
+
+    // Two-step Reset Progress (no window.confirm)
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      document.getElementById('resetConfirmWrap').style.display = 'inline-flex';
+    });
+    document.getElementById('confirmResetNo').addEventListener('click', () => {
+      document.getElementById('resetConfirmWrap').style.display = 'none';
+    });
+    document.getElementById('confirmResetYes').addEventListener('click', () => {
+      state = getDefaultState();
+      saveState();
+      updateHUD();
+      renderPOIs();
+      renderCoachStats();
+      document.getElementById('resetConfirmWrap').style.display = 'none';
+      showToast('Progress reset!');
+    });
+
+    // Keyboard shortcuts 1-4 and Enter during matches
+    window.addEventListener('keydown', (e) => {
+      if (!document.getElementById('screen-match').classList.contains('active')) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const btns = document.querySelectorAll('#choicesGrid .choice-btn');
+        const idx = Number(e.key) - 1;
+        if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+      } else if (e.key === 'Enter') {
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (nextBtn.style.display !== 'none') nextBtn.click();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (document.getElementById('scratchpadCard').classList.contains('visible')) {
+        resizeScratchpad();
+      }
+    });
+
+    // Boot Application
+    function bootApp() {
+      try {
+        updateHUD();
+        renderPOIs();
+        renderQuestsScreen();
+        renderBattlePass();
+        renderLocker();
+      } catch (err) {
+        console.error('Math Royale boot error:', err);
+      }
+    }
+
+    if (document.readyState === 'complete') {
+      bootApp();
+    } else {
+      window.addEventListener('load', bootApp);
+    }
+  </script>
+</body>
+</html>
